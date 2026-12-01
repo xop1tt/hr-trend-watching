@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HR trend watching</title>
+<meta name="robots" content="noindex">
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5fd0;--cbg:#eef3fd;--cbd:#c9d8f7;--chip:#efeee9}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mut:#a09f98;--line:#33322f;--acc:#8fb0ff;--cbg:#1d2638;--cbd:#2e3d5c;--chip:#2a2a27}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
+header h1{font-size:28px;margin:0 0 6px}header p{color:var(--mut);margin:0 0 16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.legend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--mut)}
+h2.month{font-size:24px;margin:28px 0 4px}.pub{color:var(--mut);font-size:14px;margin:0 0 16px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}.sum li{margin:4px 0}
+h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:32px 0 10px}
+.sig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0}
+.sig h4{margin:0 0 10px;font-size:18px;line-height:1.35}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.meta span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mut)}
+.lbl{font-weight:600}.fact{margin:0 0 12px}
+.com{background:var(--cbg);border:1px solid var(--cbd);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+.src{font-size:13px;color:var(--mut)}.src a{color:var(--acc);word-break:break-word}
+footer{margin-top:40px;color:var(--mut);font-size:13px}
+</style></head><body><div class="wrap">
+<header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p>
+<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🌍 международная практика, 🤖 ИИ, 📣 реклама и маркетинг.</div></header>
+<div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
+<main id="out">Загрузка…</main>
+<footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
+</div>
+<script>
+const F=[['all','Все'],['ru','🇷🇺 Россия'],['intl','🌍 Международные'],['ai','🤖 ИИ'],['mkt','📣 Вакансии']];
+let cur=null,flt='all';
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
+function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
+return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4><div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
+<p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
+<div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
+function render(){const d=cur;let h=`<h2 class="month">Выпуск: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
+if(flt==='all'&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+let sec='';d.signals.forEach((x,i)=>{x._n=i+1});
+const sig=d.signals.filter(x=>flt==='all'||(x.tags||[]).includes(flt));
+if(flt!=='mkt')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
+if((flt==='all'||flt==='mkt')&&d.vacancies&&d.vacancies.length){h+=`<h3 class="sec">📣 Необычные вакансии в рекламе и маркетинге</h3><p class="pub">Новые роли и нестандартные требования. После даты обнаружения вакансию могли закрыть.</p>`;d.vacancies.forEach(x=>h+=card(x))}
+document.getElementById('out').innerHTML=h}
+async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();render()}
+(async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
+const sel=document.getElementById('issue');sel.innerHTML=ids.map((id,i)=>`<option value="${id}">${i?'Архив: ':'Свежий выпуск: '}${id}</option>`).join('');sel.onchange=()=>load(sel.value);
+document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join(' ');
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
+load(ids[0])})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
+</script></body></html>
