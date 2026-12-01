@@ -24,13 +24,13 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p>
-<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🌍 международная практика, 🤖 ИИ, 📣 реклама и маркетинг.</div></header>
+<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ.</div></header>
 <div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
 <main id="out">Загрузка…</main>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
 <script>
-const F=[['all','Все'],['ru','🇷🇺 Россия'],['intl','🌍 Международные'],['ai','🤖 ИИ'],['mkt','📣 Вакансии']];
+const F=[['all','Все'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
 let cur=null,flt='all';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
@@ -42,8 +42,7 @@ function render(){const d=cur;let h=`<h2 class="month">Выпуск: ${esc(d.mon
 if(flt==='all'&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
 let sec='';d.signals.forEach((x,i)=>{x._n=i+1});
 const sig=d.signals.filter(x=>flt==='all'||(x.tags||[]).includes(flt));
-if(flt!=='mkt')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
-if((flt==='all'||flt==='mkt')&&d.vacancies&&d.vacancies.length){h+=`<h3 class="sec">📣 Необычные вакансии в рекламе и маркетинге</h3><p class="pub">Новые роли и нестандартные требования. После даты обнаружения вакансию могли закрыть.</p>`;d.vacancies.forEach(x=>h+=card(x))}
+sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
 document.getElementById('out').innerHTML=h}
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();render()}
 (async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
