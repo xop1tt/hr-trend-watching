@@ -121,7 +121,13 @@ def tags_for(title, text):
 # ---------- источники ----------
 def read_rss(src):
     xml = fetch(src['url'])
-    root = ET.fromstring(xml.encode('utf-8', 'replace'))
+    try:
+        root = ET.fromstring(xml.encode('utf-8', 'replace'))
+    except ET.ParseError:
+        # some feeds have stray '&' or control characters: repair and retry once
+        xml = re.sub(r'&(?!(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)', '&amp;', xml)
+        xml = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', xml)
+        root = ET.fromstring(xml.encode('utf-8', 'replace'))
     out = []
     for it in root.iter():
         if local(it.tag) not in ('item', 'entry'):
