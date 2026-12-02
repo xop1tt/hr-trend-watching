@@ -33,7 +33,7 @@ footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p>
 <div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Жёлтый пузырёк ✨ под заголовком пересказывает суть сигнала одной фразой. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ. Отдельный блок 🗣️ «ГК Родная Речь» в конце выпуска собирает новости холдинга о найме, команде и бренде работодателя; он не входит в число сигналов месяца.</div></header>
-<div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
+<div id="barTop"></div><div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
 <main id="out">Загрузка…</main>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
@@ -41,6 +41,8 @@ footer{margin-top:40px;color:var(--mut);font-size:13px}
 const F=[['all','Все'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ'],['rore','🗣️ Родная Речь']];
 let cur=null,flt='all';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
 return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
@@ -57,13 +59,13 @@ else if(flt==='rore')h+=`<p class="pub">В этом выпуске нет бло
 document.getElementById('out').innerHTML=h}
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();render()}
 (async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
-const sel=document.getElementById('issue');sel.innerHTML=ids.map((id,i)=>`<option value="${id}">${i?'Архив: ':'Свежий выпуск: '}${id}</option>`).join('');sel.onchange=()=>load(sel.value);
+const sel=document.getElementById('issue');sel.innerHTML=ids.map((id,i)=>`<option value="${id}">${i?'Архив: ':'Свежий выпуск: '}${mname(id)}</option>`).join('');sel.onchange=()=>load(sel.value);
 document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join(' ');
 document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
 load(ids[0])})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
 (()=>{const bar=document.querySelector('.bar');let last=scrollY,tick=false,lock=0;
 addEventListener('scroll',()=>{if(tick)return;if(Date.now()<lock){last=scrollY;return}tick=true;requestAnimationFrame(()=>{const y=scrollY,d=y-last;
-const was=bar.classList.contains('mini'),want=y<120?false:d>6?true:d<-6?false:was;
+const was=bar.classList.contains('mini'),stuck=document.getElementById('barTop').getBoundingClientRect().top<-20,want=!stuck?false:d>6?true:d<-6?false:was;
 if(want!==was){bar.classList.toggle('mini',want);lock=Date.now()+350}
-if(Math.abs(d)>6||y<120)last=y;tick=false})},{passive:true})})();
+if(Math.abs(d)>6||!stuck)last=y;tick=false})},{passive:true})})();
 </script></body></html>
