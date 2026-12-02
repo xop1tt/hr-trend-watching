@@ -41,7 +41,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>Тренды HR</h1></header>
-<div id="barTop"></div><div class="bar"><div id="filters" role="group" aria-label="Фильтр"></div><div id="subs" role="group" aria-label="Темы"></div></div>
+<section id="intro"></section><div id="barTop"></div><div class="bar"><div id="filters" role="group" aria-label="Фильтр"></div><div id="subs" role="group" aria-label="Темы"></div></div>
 <main id="out">Загрузка…</main>
 <nav class="nav" aria-label="Выпуски"><button id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button id="prevBtn">Ранние публикации ›</button></nav>
 <div id="cal" class="cal" hidden></div>
@@ -61,9 +61,9 @@ const im=x.image?`<div class="ph" aria-hidden="true"><img class="tone" src="${es
 return `<article class="sig${im?' has-img':''}">${im}<h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
 <p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
-function render(){const d=cur;let h=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
+function render(){const d=cur;let t=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;let h='';
 const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
-if(flt==='all'&&!sub&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+if(d.summary&&d.summary.length)t+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
 let sec='';d.signals.forEach((x,i)=>{x._n=i+1});(co?co.items:[]).forEach(x=>{x._co=1});
 const pool=[...d.signals,...(co?co.items:[])].filter(inTop),cnt={};pool.forEach(x=>(x.cats||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
 if(sub&&!cnt[sub])sub='';const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ru'));
@@ -74,7 +74,7 @@ if(flt!=='rore')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class=
 if(co&&coi.length)h+=`<section class="co" id="rore"><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>${coi.map(x=>card(x,0)).join('')}</section>`;
 else if(flt==='rore'&&!co)h+=`<p class="pub">В этом выпуске нет блока «ГК Родная Речь».</p>`;
 if(!sig.length&&!coi.length&&co)h+=`<p class="pub">По этому фильтру новостей нет.</p>`;
-document.getElementById('out').innerHTML=h}
+document.getElementById('intro').innerHTML=t;document.getElementById('out').innerHTML=h}
 let IDS=[],curId=null;
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();curId=id;render();navState()}
 async function go(id,first){await load(id);document.getElementById('cal').hidden=true;document.getElementById('calBtn').setAttribute('aria-expanded','false');if(!first)scrollTo({top:0})}
