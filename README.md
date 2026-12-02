@@ -1,6 +1,6 @@
 # HR trend watching
 
-Static site with the monthly HR trend watching digest, deployed on Netlify.
+Static site with the monthly HR trend watching digest («Тренды HR»), deployed on Netlify at https://hr-trend.netlify.app (Netlify project `hr-trend`, site id c8665c1f-6543-4804-b607-73b864d47e82). The site was renamed from hr-trend-watching on 2026-12-02 at the user's request: the old hr-trend-watching.netlify.app address no longer works, so always link https://hr-trend.netlify.app in notifications.
 
 - `index.html` renders the issues; opens the newest issue; older issues via the «Календарь публикаций» and «Ранние публикации ›» buttons at the bottom.
 - `data/index.json` lists issue ids (`YYYY-MM`).
