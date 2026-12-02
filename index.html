@@ -70,24 +70,26 @@ h1{font:400 clamp(40px,6.5vw,64px)/1.05 Montserrat,sans-serif;letter-spacing:-.0
 .links .cat{display:inline-flex;align-items:center;gap:7px}
 .links .cat:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .links .cat[aria-expanded="true"]{color:var(--acc);opacity:1}.links .cat[aria-expanded="true"]:after{transform:translateY(1px) rotate(-135deg)}
-.links .cat b{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font:600 11px/18px Inter,sans-serif;text-align:center}.links .cat.has b{display:inline-block}
+.links .cat.on{color:var(--acc);opacity:1}
 /* categories dropdown under the header */
 .top.open{background:var(--bg);border-bottom-color:var(--line)}
 .catp{position:absolute;left:0;right:0;top:100%;z-index:7;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 40px -20px rgba(60,30,15,.35);opacity:0;transform:translateY(-8px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
 .catp.show{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s,transform .2s}
 .catp .wrap{padding-top:18px;padding-bottom:22px;display:grid;gap:12px}
 .catp h6{margin:4px 0 0;font:500 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-#filters,#subs{display:flex;flex-wrap:wrap;gap:10px;padding:2px}#subs:empty,#subs:empty+*{display:none}
-.catp .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:6px}
-.catp .foot button{all:unset;cursor:pointer;font-size:13px;color:var(--acc);font-weight:500}
-/* active filter line above the list */
-.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:26px 0 0;font-size:13px;color:var(--mut)}.act[hidden]{display:none}
-.act .pill{font-size:13px;padding:4px 12px;color:var(--acc);border-color:var(--acc)}
-.act button.x{all:unset;cursor:pointer;color:var(--acc);font-weight:500}
+#filters,.topics{display:flex;flex-wrap:wrap;gap:10px;padding:2px}
+a.pill{text-decoration:none;display:inline-block}a.pill small,.topics small{opacity:.7;margin-left:6px;font-size:.85em}
+/* category page */
+.crumb{color:var(--mut);text-decoration:none}.crumb:hover{color:var(--acc)}
+.hero.catpage{display:block}.hero.catpage h1{margin-bottom:6px}
+.topics{margin-top:22px}.topics .pill{font-size:14px;padding:6px 15px}
+.topics .pill.on:before{content:"✓";margin-right:6px}
+.cnote{color:var(--mut);font-size:13px;margin:10px 0 0}
+.grid3.first{border-top:0;margin-top:30px;padding-top:0}.co.solo{margin-top:30px}
 .pill{font:400 15px/1.2 Montserrat,Inter,sans-serif;flex:none;white-space:nowrap;padding:7px 18px;border-radius:999px;border:1.5px solid var(--chipBd);background:transparent;color:var(--ink);cursor:pointer;transition:color .2s,border-color .2s,padding .2s,font-size .2s}
 .pill:hover{border-color:var(--acc);color:var(--acc)}.pill.on{color:var(--acc);border-color:var(--acc)}
 .pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-#subs .pill{font-size:13px;padding:4px 13px;border-width:1px;border-color:color-mix(in srgb,var(--chipBd) 45%,transparent);color:var(--mut)}#subs .pill.on,#subs .pill:hover{color:var(--acc);border-color:var(--acc)}#subs small{opacity:.7;margin-left:6px}
+#subsX .pill{font-size:13px;padding:4px 13px;border-width:1px;border-color:color-mix(in srgb,var(--chipBd) 45%,transparent);color:var(--mut)}#subs .pill.on,#subs .pill:hover{color:var(--acc);border-color:var(--acc)}#subs small{opacity:.7;margin-left:6px}
 /* front page: 3 columns like the reference */
 #out{padding:26px 0 0}
 .front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:36px;align-items:start}
@@ -146,11 +148,11 @@ footer{margin:40px 0 64px;color:var(--mut);font-size:12px;max-width:760px}
 @media (prefers-reduced-motion:reduce){.bgfx i{animation:none}.catp,.top,.top .wrap,.pill,body,.sw .tr,.sw .tr:before,.sw .kn,.sw .kn svg,</style></head><body>
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="./"><i aria-hidden="true"></i>Тренды&nbsp;HR</a>
-<nav class="links" aria-label="Разделы"><button id="lnkNow" class="on">Главная</button><button id="lnkCat" class="cat" aria-expanded="false" aria-controls="catp">Категории<b id="catN"></b></button><button id="lnkArc">Архив</button></nav><span class="sp"></span>
+<nav class="links" aria-label="Разделы"><button id="lnkNow" class="on">Главная</button><button id="lnkCat" class="cat" aria-expanded="false" aria-controls="catp">Категории</button><button id="lnkArc">Архив</button></nav><span class="sp"></span>
 <button class="sw" id="theme" role="switch" aria-checked="false" aria-label="Тёмная тема"><span class="tr" aria-hidden="true"><span class="kn"><svg class="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.2" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></g></svg><svg class="moon" viewBox="0 0 20 20"><path d="M13.6 14.6A6.4 6.4 0 0 1 7.2 4.1a6.4 6.4 0 1 0 8.7 8.7 6.4 6.4 0 0 1-2.3 1.8z" fill="#8d8673"/><circle cx="7" cy="12.5" r="1.1" fill="#cfc8b6"/><circle cx="10.5" cy="15" r=".8" fill="#cfc8b6"/></svg></span></span></button></div>
-<div class="catp" id="catp" role="region" aria-label="Категории"><div class="wrap"><h6>Раздел</h6><div id="filters" role="group" aria-label="Раздел"></div><h6>Темы</h6><div id="subs" role="group" aria-label="Темы"></div><div class="foot"><span></span><button id="catReset" type="button">Сбросить фильтры</button></div></div></div></header>
+<div class="catp" id="catp" role="region" aria-label="Категории"><div class="wrap"><h6>Открыть категорию</h6><nav id="filters" aria-label="Категории"></nav></div></div></header>
 <div class="wrap"><section id="intro" class="hero"></section></div>
-<div class="wrap"><div id="barTop"></div><div class="act" id="act" hidden></div><main id="out">Загрузка…</main>
+<div class="wrap"><main id="out">Загрузка…</main>
 <nav class="nav" aria-label="Выпуски"><button class="pill" id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button class="pill" id="prevBtn">Ранние публикации ›</button></nav>
 <div id="cal" class="cal" hidden></div>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
@@ -162,16 +164,21 @@ const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
 const sync=()=>{const d=isDark();btn.setAttribute('aria-checked',String(d));btn.title=d?'Включить светлую тему':'Включить тёмную тему'};
 btn.onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}sync()};
 mq.addEventListener&&mq.addEventListener('change',sync);sync()})();
-const F=[['all','Все'],['rore','Родная Речь'],['ru','Россия'],['ai','ИИ']];
-let cur=null,flt='all',sub='';const open=new Set();
+const F=[['all','Все новости'],['rore','Родная Речь'],['ru','Россия'],['ai','ИИ']];
+let cur=null,flt='all';let subs=new Set();const open=new Set();
 const inTop=x=>flt==='all'||(x._co?flt==='rore':(x.tags||[]).includes(flt));
-const inSub=x=>!sub||(x.cats||[]).includes(sub);
+const inSub=x=>!subs.size||(x.cats||[]).some(c=>subs.has(c));
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 const pad=n=>String(n).padStart(2,'0');
 function plural(n,a,b,c){const m=n%100,l=n%10;return m>10&&m<20?c:l===1?a:l>1&&l<5?b:c}
+/* routes: home = no hash; category page = #/c/<key>[/<topic>,<topic>] */
+function route(){const m=location.hash.match(/^#\/c\/([a-z]+)(?:\/(.*))?$/);if(!m||!F.some(f=>f[0]===m[1]))return null;
+let t=[];try{t=m[2]?m[2].split(',').map(decodeURIComponent).filter(Boolean):[]}catch(e){}return {k:m[1],t}}
+const catHash=(k,t)=>'#/c/'+k+(t&&t.length?'/'+t.map(encodeURIComponent).join(','):'');
+function goHome(){if(location.hash)history.pushState(null,'',location.pathname+location.search);render();scrollTo({top:0})}
 function card(x,o){const key=(x._co?'c':'s')+x._i,isOpen=open.has(key),t=(x.tags||[]).map(k=>em[k]).join(' ');
 const ph0=`<figure class="ph ph0" aria-hidden="true"><span>${x._n?pad(x._n):'🗣️'}</span></figure>`;
 const im=x.image?`<figure class="ph" aria-hidden="true"><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML=this.closest('.sig').dataset.ph"></figure>`:ph0;
@@ -181,41 +188,48 @@ return `<article class="sig${o&&o.feat?' feat':''}" data-ph="${esc(ph0)}"${o&&o.
 <button class="more" data-key="${key}" aria-expanded="${isOpen}" aria-controls="f-${key}">${isOpen?'Свернуть':'Читать полностью'}</button>
 <div class="full" id="f-${key}"${isOpen?'':' hidden'}><p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p>${x.comment?`<div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>`:''}${x.comment_ad?`<div class="com ad"><span class="lbl">📣 Для рекламной индустрии.</span> ${esc(x.comment_ad)}</div>`:''}
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></div></article>`}
-function render(){const d=cur;const fresh=curId===IDS[0];
-document.getElementById('intro').innerHTML=`<div class="kick">${fresh?'Новый выпуск':'Архив'} · ${d.signals.length} ${plural(d.signals.length,'сигнал','сигнала','сигналов')}</div><h1>${esc(d.month)}</h1><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}${d.auto?' · собран автоматически из новостных лент':''}</p>`;
-const sum=d.summary&&d.summary.length?`<aside class="sum"><div class="kick">Коротко о месяце</div><ol>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></aside>`:'';
-document.getElementById('intro').innerHTML=`<div>${document.getElementById('intro').innerHTML}</div>${sum}`;
-document.getElementById('lnkNow').classList.toggle('on',fresh);
+function render(){const d=cur;if(!d)return;const fresh=curId===IDS[0],r=route();
+flt=r?r.k:'all';subs=new Set(r?r.t:[]);
 const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
 d.signals.forEach((x,i)=>{x._n=i+1;x._i=i});(co?co.items:[]).forEach((x,i)=>{x._co=1;x._i=i});
-const pool=[...d.signals,...(co?co.items:[])].filter(inTop),cnt={};pool.forEach(x=>(x.cats||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
-if(sub&&!cnt[sub])sub='';const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ru'));
-const sb=document.getElementById('subs');sb.innerHTML=cats.length?[`<button class="pill${sub?'':' on'}" data-c="">Все темы</button>`,...cats.map(c=>`<button class="pill${c===sub?' on':''}" data-c="${esc(c)}">${esc(c)}<small>${cnt[c]}</small></button>`)].join(''):'';
-sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{sub=b.dataset.c;render();toList()});
-const sig=flt==='rore'?[]:d.signals.filter(x=>inTop(x)&&inSub(x)),coi=co?co.items.filter(x=>inTop(x)&&inSub(x)):[];
-let h='';
+const all=[...d.signals,...(co?co.items:[])];
+document.getElementById('lnkNow').classList.toggle('on',!r&&fresh);document.getElementById('lnkCat').classList.toggle('on',!!r);
+document.getElementById('filters').innerHTML=F.map(([k,l])=>{const n=all.filter(x=>k==='all'||(x._co?k==='rore':(x.tags||[]).includes(k))).length;return `<a class="pill${r&&r.k===k?' on':''}" href="${catHash(k)}">${l}<small>${n}</small></a>`}).join('');
+const intro=document.getElementById('intro'),out=document.getElementById('out');let h='';
+const coHead=()=>`<div class="kick">Компания</div><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>`;
+if(!r){/* home page: whole issue, no filters */
+intro.className='hero';
+const sum=d.summary&&d.summary.length?`<aside class="sum"><div class="kick">Коротко о месяце</div><ol>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></aside>`:'';
+intro.innerHTML=`<div><div class="kick">${fresh?'Новый выпуск':'Архив'} · ${d.signals.length} ${plural(d.signals.length,'сигнал','сигнала','сигналов')}</div><h1>${esc(d.month)}</h1><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}${d.auto?' · собран автоматически из новостных лент':''}</p></div>${sum}`;
+const sig=d.signals;
 if(sig.length){const [a,b,c,e,f,...rest]=sig;const o=(x,i,ft)=>card(x,{ord:i,feat:ft});
 h+=f?`<div class="front"><div class="col l">${o(b,1)}${o(c,2)}</div><div class="col c">${o(a,0,true)}</div><div class="col r">${o(e,3)}${o(f,4)}</div></div>`
 :`<div class="front few"><div class="col c">${o(a,0,true)}</div><div class="col r">${[b,c,e].filter(Boolean).map((x,i)=>o(x,i+1)).join('')}</div></div>`;
 if(rest.length)h+=`<div class="grid3">${rest.map(x=>card(x)).join('')}</div>`}
-if(co&&coi.length)h+=`<section class="co" id="rore"><div class="kick">Компания</div><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p><div class="grid3">${coi.map(x=>card(x)).join('')}</div></section>`;
-else if(flt==='rore'&&!co)h+=`<p class="empty">В этом выпуске нет блока «ГК Родная Речь».</p>`;
-if(!sig.length&&!coi.length&&co)h+=`<p class="empty">По этому фильтру новостей нет.</p>`;
-const out=document.getElementById('out');out.innerHTML=h;
-const lab=F.find(f=>f[0]===flt)[1],n=(flt!=='all')+!!sub,cb=document.getElementById('lnkCat');cb.classList.toggle('has',n>0);document.getElementById('catN').textContent=n||'';
-document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.dataset.k===flt));
-const act=document.getElementById('act');act.hidden=!n;act.innerHTML=n?`Показаны:${flt!=='all'?` <button class="pill on" data-r="f">${esc(lab)} ✕</button>`:''}${sub?` <button class="pill on" data-r="s">${esc(sub)} ✕</button>`:''} <button class="x" data-r="a">Показать все</button>`:'';
-act.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(r!=='s')flt='all';if(r!=='f')sub='';render()});
+if(co)h+=`<section class="co" id="rore">${coHead()}<div class="grid3">${co.items.map(x=>card(x)).join('')}</div></section>`;
+}else{/* category page: one category, several topics can be selected */
+intro.className='hero catpage';
+const lab=F.find(f=>f[0]===flt)[1],pool=all.filter(inTop),cnt={};pool.forEach(x=>(x.cats||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+[...subs].forEach(c=>{if(!cnt[c])subs.delete(c)});
+const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ru'));
+const sig=d.signals.filter(x=>inTop(x)&&inSub(x)),coi=co?co.items.filter(x=>inTop(x)&&inSub(x)):[],n=sig.length+coi.length;
+intro.innerHTML=`<div class="kick"><a class="crumb" href="./">← Главная</a><span>${esc(d.month)}</span></div><h1>${esc(lab)}</h1><p class="pub">${n} ${plural(n,'новость','новости','новостей')}${subs.size?` по ${subs.size} ${plural(subs.size,'теме','темам','темам')} из ${pool.length}`:''}</p>
+${cats.length?`<div class="topics" role="group" aria-label="Темы, можно выбрать несколько"><button class="pill${subs.size?'':' on'}" data-c="" aria-pressed="${!subs.size}">Все темы</button>${cats.map(c=>`<button class="pill${subs.has(c)?' on':''}" data-c="${esc(c)}" aria-pressed="${subs.has(c)}">${esc(c)}<small>${cnt[c]}</small></button>`).join('')}</div><p class="cnote">Можно выбрать несколько тем.</p>`:''}`;
+intro.querySelectorAll('.topics button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)subs.clear();else subs.has(c)?subs.delete(c):subs.add(c);
+history.replaceState(null,'',catHash(flt,[...subs]));render()});
+if(sig.length)h+=`<div class="grid3 first">${sig.map(x=>card(x)).join('')}</div>`;
+if(coi.length)h+=flt==='rore'?`<section class="co solo">${coHead()}<div class="grid3">${coi.map(x=>card(x)).join('')}</div></section>`:`<section class="co" id="rore">${coHead()}<div class="grid3">${coi.map(x=>card(x)).join('')}</div></section>`;
+if(!n)h+=flt==='rore'&&!co?`<p class="empty">В этом выпуске нет блока «ГК Родная Речь».</p>`:`<p class="empty">В этой категории новостей нет.</p>`;}
+out.innerHTML=h;
 out.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const k=b.dataset.key,f=document.getElementById('f-'+k),v=f.hidden;f.hidden=!v;b.setAttribute('aria-expanded',String(v));b.textContent=v?'Свернуть':'Читать полностью';v?open.add(k):open.delete(k)})}
-/* after changing a filter while scrolled down, bring the list start into view */
-function toList(){const bt=document.getElementById('barTop').getBoundingClientRect().top;if(bt<hh())scrollTo({top:scrollY+bt-hh()-8})}
+addEventListener('hashchange',()=>{catOpen(false);render();scrollTo({top:0})});
+addEventListener('popstate',()=>{render()});
 /* categories dropdown */
 const catp=document.getElementById('catp'),catB=document.getElementById('lnkCat');
 function catOpen(v){catp.classList.toggle('show',v);catB.setAttribute('aria-expanded',String(v));document.getElementById('top').classList.toggle('open',v)}
 catB.onclick=e=>{e.stopPropagation();catOpen(!catp.classList.contains('show'))};
-document.addEventListener('click',e=>{if(catp.classList.contains('show')&&!catp.contains(e.target))catOpen(false)});
+document.addEventListener('click',e=>{if(catp.classList.contains('show')&&!catp.contains(e.target))catOpen(false);const a=e.target.closest&&e.target.closest('a.crumb,a.brand');if(a){e.preventDefault();goHome()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&catp.classList.contains('show')){catOpen(false);catB.focus()}});
-document.getElementById('catReset').onclick=()=>{flt='all';sub='';render();toList()};
 let IDS=[],curId=null;
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();curId=id;open.clear();render();navState()}
 async function go(id,first){await load(id);document.getElementById('cal').hidden=true;document.getElementById('calBtn').setAttribute('aria-expanded','false');if(!first)scrollTo({top:0})}
@@ -228,10 +242,8 @@ IDS=ids;const cal=document.getElementById('cal'),cb=document.getElementById('cal
 const openCal=v=>{cal.hidden=!v;cb.setAttribute('aria-expanded',String(v));if(v)drawCal()};
 cb.onclick=()=>openCal(cal.hidden);
 document.getElementById('lnkArc').onclick=()=>{openCal(true);cal.scrollIntoView({behavior:'smooth',block:'center'})};
-document.getElementById('lnkNow').onclick=()=>{if(curId!==IDS[0])go(IDS[0]);else scrollTo({top:0,behavior:'smooth'})};
+document.getElementById('lnkNow').onclick=()=>{if(location.hash)history.pushState(null,'',location.pathname+location.search);if(curId!==IDS[0])go(IDS[0]);else{render();scrollTo({top:0,behavior:'smooth'})}};
 document.getElementById('prevBtn').onclick=()=>{const i=IDS.indexOf(curId);if(i>=0&&i<IDS.length-1)go(IDS[i+1])};
-document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button class="pill${k==='all'?' on':''}" data-k="${k}">${l}</button>`).join('');
-document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;sub='';render();toList()});
 go(ids[0],true)})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
 /* sticky header shrinks on scroll */
 const top_=document.getElementById('top');
