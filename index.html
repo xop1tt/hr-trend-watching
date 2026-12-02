@@ -2,6 +2,7 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренды HR</title>
 <meta name="robots" content="noindex">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><meta name="theme-color" content="#faf6f1" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211f1d" media="(prefers-color-scheme: dark)">
 <script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -139,17 +140,22 @@ a.pill{text-decoration:none;display:inline-block}a.pill small,.topics small{opac
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:56px 0 0;padding-top:24px;border-top:1px solid var(--line)}
 .nav .pill:disabled{opacity:.4;cursor:default;border-color:var(--chipBd);color:var(--ink)}
 .cal{margin:16px 0 0;background:var(--panel);border:1px solid var(--line);padding:14px 18px}.cal h5{margin:6px 0 10px;font:500 11px/1 Inter,sans-serif;letter-spacing:.12em;color:var(--mut)}.cal div{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+/* back to top */
+.totop{position:fixed;left:24px;bottom:24px;z-index:8;width:46px;height:46px;border-radius:50%;border:1.5px solid var(--chipBd);background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);color:var(--ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 8px 24px -10px rgba(60,30,15,.4);opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .25s,transform .25s,color .2s,border-color .2s}
+.totop.show{opacity:1;transform:none;pointer-events:auto}.totop:hover{color:var(--acc);border-color:var(--acc)}.totop:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.totop svg{width:18px;height:18px}
+@media (max-width:679px){.totop{left:16px;bottom:16px;width:42px;height:42px}}
 footer{margin:40px 0 64px;color:var(--mut);font-size:12px;max-width:760px}
 @media (max-width:1023px){.hero{grid-template-columns:1fr}.front{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.front .c{grid-column:1/-1;order:-1}.front.few{grid-template-columns:1fr}.feat .ph{aspect-ratio:16/9}.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:679px){.sum ol{grid-template-columns:1fr}.wrap{padding:0 16px}.top .wrap{gap:16px;padding-top:14px;padding-bottom:14px}.links{gap:16px}
 .front{display:flex;flex-direction:column;gap:0}.front .col{display:contents}.front .col>*{margin:0 0 28px;padding:0;border:0}
 .grid3{grid-template-columns:1fr;gap:32px}.feat h4{font-size:23px}.pill{font-size:14px;padding:6px 15px}.co{padding:20px 16px 24px}}
 @media (max-width:520px){.brand{font-size:0;gap:0}.top .wrap{gap:12px}.links{gap:12px;font-size:13.5px}.sw .tr{transform:scale(.88);transform-origin:right center}}
-@media (prefers-reduced-motion:reduce){.bgfx i{animation:none}.catp,.top,.top .wrap,.pill,body,.sw .tr,.sw .tr:before,.sw .kn,.sw .kn svg,</style></head><body>
+@media (prefers-reduced-motion:reduce){.bgfx i{animation:none}.catp,.top,.top .wrap,.pill,body,.sw .tr,.sw .tr:before,.sw .kn,.sw .kn svg,.totop,</style></head><body>
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="./"><i aria-hidden="true"></i>Тренды&nbsp;HR</a>
 <nav class="links" aria-label="Разделы"><button id="lnkNow" class="on">Главная</button><button id="lnkCat" class="cat" aria-expanded="false" aria-controls="catp">Категории</button><button id="lnkArc">Архив</button></nav><span class="sp"></span>
-<button class="sw" id="theme" role="switch" aria-checked="false" aria-label="Тёмная тема"><span class="tr" aria-hidden="true"><span class="kn"><svg class="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.2" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></g></svg><svg class="moon" viewBox="0 0 20 20"><path d="M13.6 14.6A6.4 6.4 0 0 1 7.2 4.1a6.4 6.4 0 1 0 8.7 8.7 6.4 6.4 0 0 1-2.3 1.8z" fill="#8d8673"/><circle cx="7" cy="12.5" r="1.1" fill="#cfc8b6"/><circle cx="10.5" cy="15" r=".8" fill="#cfc8b6"/></svg></span></span></button></div>
+<button class="sw" id="theme" role="switch" aria-checked="false" aria-label="Тёмная тема"><span class="tr" aria-hidden="true"><span class="kn"><svg class="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.2" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></g></svg><svg class="moon" viewBox="0 0 20 20"><path d="M13.6 14.6A6.4 6.4 0 0 1 7.2 4.1a6.4 6.4 0 1 0 8.7 8.7 6.4 6.4 0 0 1-2.3 1.8z" fill="#8d8673"/></svg></span></span></button></div>
 <div class="catp" id="catp" role="region" aria-label="Категории"><div class="wrap"><h6>Открыть категорию</h6><nav id="filters" aria-label="Категории"></nav></div></div></header>
 <div class="wrap"><section id="intro" class="hero"></section></div>
 <div class="wrap"><main id="out">Загрузка…</main>
@@ -157,6 +163,7 @@ footer{margin:40px 0 64px;color:var(--mut);font-size:12px;max-width:760px}
 <div id="cal" class="cal" hidden></div>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
+<button class="totop" id="totop" type="button" aria-label="Наверх" title="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
 <script>
 /* theme: stored choice, otherwise system preference */
 (()=>{const root=document.documentElement,btn=document.getElementById('theme'),mq=matchMedia('(prefers-color-scheme: dark)');
@@ -250,5 +257,6 @@ const top_=document.getElementById('top');
 const hh=()=>top_.getBoundingClientRect().height;
 const setH=()=>document.documentElement.style.setProperty('--hh',hh()+'px');
 (window.ResizeObserver?new ResizeObserver(setH).observe(top_):addEventListener('resize',setH));setH();
-(()=>{let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{top_.classList.toggle('mini',scrollY>8);tick=false})},{passive:true})})();
+const tt=document.getElementById('totop');tt.onclick=()=>{scrollTo({top:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});document.getElementById('lnkNow').focus({preventScroll:true})};
+(()=>{let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{top_.classList.toggle('mini',scrollY>8);tt.classList.toggle('show',scrollY>innerHeight*1.2);tick=false})},{passive:true})})();
 </script></body></html>
