@@ -31,7 +31,10 @@
       ],
       "section": "Рынок труда",
       "digest": "Вакансий становится меньше, а резюме больше: в Москве на одну вакансию приходится почти 11 резюме, и рынок второй год работает в пользу работодателя.",
-      "image": "https://opis-cdn.tinkoffjournal.ru/mercury/SYUSokVpte.hh-index-10-2026.og_image.png"
+      "image": "https://opis-cdn.tinkoffjournal.ru/mercury/SYUSokVpte.hh-index-10-2026.og_image.png",
+      "cats": [
+        "Рынок труда и подбор"
+      ]
     },
     {
       "title": "661 тыс. россиян откликнулись на вакансии с переездом в Москву",
@@ -52,7 +55,10 @@
       ],
       "section": "Рынок труда",
       "digest": "Переезд в Москву ради работы стал массовым (661 тыс. откликов с начала года), но зарплатная премия за релокацию снижается.",
-      "image": "https://im2.kommersant.ru/SocialPics/9144356_49_3262127_987892479"
+      "image": "https://im2.kommersant.ru/SocialPics/9144356_49_3262127_987892479",
+      "cats": [
+        "Рынок труда и подбор"
+      ]
     },
     {
       "title": "МРОТ с 1 января 2027 года составит 28 935 ₽, привязка к медиане приостановлена",
@@ -77,7 +83,11 @@
       ],
       "section": "Компенсации и бенефиты",
       "digest": "После двух лет двузначного роста МРОТ в 2027 году прибавит только 6,8%, поэтому давление на нижние зарплаты ослабнет.",
-      "image": "https://iv.kommersant.ru/SocialPics/9146193_49_0_320434921"
+      "image": "https://iv.kommersant.ru/SocialPics/9146193_49_0_320434921",
+      "cats": [
+        "Зарплаты и льготы",
+        "Право и регулирование"
+      ]
     },
     {
       "title": "Индексация на 2027 год сдержанная и всё чаще выборочная, годовые премии выплатят 38% компаний",
@@ -106,7 +116,11 @@
       ],
       "section": "Компенсации и бенефиты",
       "digest": "Массовая индексация уходит: 44% компаний не будут повышать зарплаты в 2027 году, а повышения и премии всё чаще достаются только ключевым сотрудникам.",
-      "image": "https://img.gazeta.ru/files3/983/22226983/rub1-pic_32ratio_900x600-900x600-81151.jpg"
+      "image": "https://img.gazeta.ru/files3/983/22226983/rub1-pic_32ratio_900x600-900x600-81151.jpg",
+      "cats": [
+        "Зарплаты и льготы",
+        "Обучение и удержание"
+      ]
     },
     {
       "title": "ИИ в подборе: масштабное внедрение у крупнейших работодателей при низком проникновении по рынку",
@@ -132,7 +146,11 @@
       ],
       "section": "ИИ в HR",
       "digest": "ИИ уже проводит сотни тысяч первичных интервью у Сбера и закрывает часть вакансий в X5, но по рынку им пользуются лишь около 5% компаний.",
-      "image": "https://s0.rbk.ru/v6_top_pics/media/img/4/77/567956084602774.jpeg"
+      "image": "https://s0.rbk.ru/v6_top_pics/media/img/4/77/567956084602774.jpeg",
+      "cats": [
+        "ИИ и технологии",
+        "Рынок труда и подбор"
+      ]
     },
     {
       "title": "Новые правила госконтроля за соблюдением трудового законодательства с 31 декабря 2026 года",
@@ -152,7 +170,10 @@
         "ru"
       ],
       "section": "Регулирование и организация работы",
-      "digest": "С 31 декабря 2026 года трудовой надзор опирается на категории риска и самопроверку работодателей, а новые законопроекты о зарплате пока на ранней стадии."
+      "digest": "С 31 декабря 2026 года трудовой надзор опирается на категории риска и самопроверку работодателей, а новые законопроекты о зарплате пока на ранней стадии.",
+      "cats": [
+        "Право и регулирование"
+      ]
     },
     {
       "title": "Главная задача HR — удержание, а от обучения руководство ждёт удержания и внедрения ИИ",
@@ -172,7 +193,10 @@
         "ru"
       ],
       "section": "Обучение, удержание и вовлечённость",
-      "digest": "Главная задача HR сейчас удержание, от обучения ждут удержания ключевых людей и навыков работы с ИИ, а мешает прежде всего нехватка времени у сотрудников."
+      "digest": "Главная задача HR сейчас удержание, от обучения ждут удержания ключевых людей и навыков работы с ИИ, а мешает прежде всего нехватка времени у сотрудников.",
+      "cats": [
+        "Обучение и удержание"
+      ]
     }
   ],
   "vacancies": [],
@@ -195,7 +219,10 @@
             "url": "https://www.sostav.ru/publication/gk-rodnaya-rech-obnovila-upravlencheskuyu-strukturu-88291.html"
           }
         ],
-        "image": "https://www.sostav.ru/images/news/2026/11/05/preview/88291_social.jpg?rnd=405302"
+        "image": "https://www.sostav.ru/images/news/2026/11/05/preview/88291_social.jpg?rnd=405302",
+        "cats": [
+          "Оргструктура и управление"
+        ]
       },
       {
         "title": "«Родная Речь» стала «Агентством года» на «Красном Яблоке» и собрала 27 наград",
@@ -222,7 +249,10 @@
             "url": "https://akarussia.ru/news/novosti-partnjorov/objavleny-pobediteli-36-go-sezona-mezhdunarodnogo-festivalja-krasnoe-jabloko-red-apple/"
           }
         ],
-        "image": "https://cdn4.telesco.pe/file/aK_y65GUIX_Lu2MyGmucb1DcaOhZD6DZN9XN2NNc1ZUMsH6ojtmzkoikE0WeaFm7R63AL51gLsfDsQJ4OxAzRJoPhcAVHBih6Y63FMzfoIoNLR7JeyE_L10i3Sl2rPCR8qAB6iqfoSLabSrFyfwrOIyncDo34LU5FlO4yMdoZljXDNi597DW1NKlGLNtVkAGwnjxEzbpTlN42hg6jIS9thtJseZyq3eOSCPp2pjBNPTutTSfbm3HI0SvamJ3oeZhklFioea349V4iwf9SsldLCAFDrKUHY_rubMb7rM1Q2EVcUBFGvjrdMlfvztBNe4es2ri1iF84fwTZyrZKCihmg.jpg"
+        "image": "https://cdn4.telesco.pe/file/aK_y65GUIX_Lu2MyGmucb1DcaOhZD6DZN9XN2NNc1ZUMsH6ojtmzkoikE0WeaFm7R63AL51gLsfDsQJ4OxAzRJoPhcAVHBih6Y63FMzfoIoNLR7JeyE_L10i3Sl2rPCR8qAB6iqfoSLabSrFyfwrOIyncDo34LU5FlO4yMdoZljXDNi597DW1NKlGLNtVkAGwnjxEzbpTlN42hg6jIS9thtJseZyq3eOSCPp2pjBNPTutTSfbm3HI0SvamJ3oeZhklFioea349V4iwf9SsldLCAFDrKUHY_rubMb7rM1Q2EVcUBFGvjrdMlfvztBNe4es2ri1iF84fwTZyrZKCihmg.jpg",
+        "cats": [
+          "HR-бренд и культура"
+        ]
       },
       {
         "title": "«Вакансии месяца»: аккаунт-менеджер, менеджер по наружной рекламе и арт-директор",
@@ -245,7 +275,11 @@
             "url": "https://hh.ru/vacancy/139736239"
           }
         ],
-        "image": "https://cdn4.telesco.pe/file/YCRxdKCsyX91Z0kDH8-59ZvtB3j6qw2QsEYUahBfKPrDX_wOZQTVz3ZZWPcodCi_pFyO3wwrXxLBihegpdwQvMwO9YbCffhzXeyklOrd6tHRP-h0Gj1ZaRdEzQirF0-_VfG7xdcrG6QmVxwluha3utqV9IboGwKuDBKyOeBi35ew7psUU-stBMVFJU-vfTh_vXbDD1LlBWvkteB4vVFSejevbGmsPL1j4byM5v3zQ9ZRG5kq44M8JziXBax8cjTOM8P734P_mEwodRhIQwUnm_YuUq_Cxy7wyMpyZmqgKqU9te66hHXxLef234F4bK_-Dz9fzkftUe9h81JUAGXhuw.jpg"
+        "image": "https://cdn4.telesco.pe/file/YCRxdKCsyX91Z0kDH8-59ZvtB3j6qw2QsEYUahBfKPrDX_wOZQTVz3ZZWPcodCi_pFyO3wwrXxLBihegpdwQvMwO9YbCffhzXeyklOrd6tHRP-h0Gj1ZaRdEzQirF0-_VfG7xdcrG6QmVxwluha3utqV9IboGwKuDBKyOeBi35ew7psUU-stBMVFJU-vfTh_vXbDD1LlBWvkteB4vVFSejevbGmsPL1j4byM5v3zQ9ZRG5kq44M8JziXBax8cjTOM8P734P_mEwodRhIQwUnm_YuUq_Cxy7wyMpyZmqgKqU9te66hHXxLef234F4bK_-Dz9fzkftUe9h81JUAGXhuw.jpg",
+        "cats": [
+          "Рынок труда и подбор",
+          "Обучение и удержание"
+        ]
       },
       {
         "title": "Фотовыставка сотрудников «На белом» в офисе холдинга",
@@ -260,7 +294,10 @@
             "url": "https://t.me/roregroup/1196"
           }
         ],
-        "image": "https://cdn4.telesco.pe/file/tn2Ax4VdwzpMm6PbuJFSy7_1qqSrf1E57E4DLV1nSa2xPgdtiewU5cfsUZFnTMQAr7Md58pVxhvD5OuJfytRrpwhzKcCUddYdDGiIzbrPj9EXZwzLrByu-C75luv96wprULl1qMZSIUk--blwLNZhkg8lGbKWSptVdUyOb7pYPTQsBGVLaqwyqwzUmeOHSE8nrx854YvA1GyV-tND1vhPt6UKK0Unbbh_Uqqs7lxfFKW8DdKyqFdfu5Nk0je4rv76gQpyB5I9qcjGw2cof-Gk92dUSZ0PzXpJu_2qB5EMPD9UucaLiIO-QmmU1Rnd9WyMhuPWAGb0yL2l1RMRGHbtg"
+        "image": "https://cdn4.telesco.pe/file/tn2Ax4VdwzpMm6PbuJFSy7_1qqSrf1E57E4DLV1nSa2xPgdtiewU5cfsUZFnTMQAr7Md58pVxhvD5OuJfytRrpwhzKcCUddYdDGiIzbrPj9EXZwzLrByu-C75luv96wprULl1qMZSIUk--blwLNZhkg8lGbKWSptVdUyOb7pYPTQsBGVLaqwyqwzUmeOHSE8nrx854YvA1GyV-tND1vhPt6UKK0Unbbh_Uqqs7lxfFKW8DdKyqFdfu5Nk0je4rv76gQpyB5I9qcjGw2cof-Gk92dUSZ0PzXpJu_2qB5EMPD9UucaLiIO-QmmU1Rnd9WyMhuPWAGb0yL2l1RMRGHbtg",
+        "cats": [
+          "HR-бренд и культура"
+        ]
       }
     ]
   }

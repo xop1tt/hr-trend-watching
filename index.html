@@ -8,11 +8,12 @@
 *{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
 header h1{font-size:28px;margin:0 0 6px}header p{color:var(--mut);margin:0 0 16px}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
+.bar{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin:20px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
 select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-#filters{display:flex;gap:8px;flex:1 1 220px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#filters::-webkit-scrollbar{display:none}#filters button{flex:none;white-space:nowrap}
+#subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#subs::-webkit-scrollbar{display:none}#subs:empty{display:none}#subs button{flex:none;white-space:nowrap;font-size:13px;padding:4px 11px;background:var(--chip);border-color:transparent;color:var(--mut)}#subs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}#subs button small{opacity:.7;margin-left:4px}
+#filters{display:flex;gap:8px;flex:none;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#filters::-webkit-scrollbar{display:none}#filters button{flex:none;white-space:nowrap}
 .bar,.bar select,.bar button{transition:padding .2s ease,font-size .2s ease,margin .2s ease}
-.bar.mini{padding:5px 0;gap:6px;flex-wrap:nowrap}.bar.mini select{flex:none}.bar.mini #filters{flex-basis:0}.bar.mini select,.bar.mini button{font-size:12px;padding:3px 9px}.bar.mini #filters{gap:6px}
+.bar.mini{padding:5px 0;gap:5px}.bar.mini #subs button{font-size:11px;padding:2px 8px}.bar.mini select,.bar.mini button{font-size:12px;padding:3px 9px}.bar.mini #filters{gap:6px}
 @media (prefers-reduced-motion:reduce){.bar,.bar select,.bar button{transition:none}}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 
@@ -40,7 +41,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p></header>
-<div id="barTop"></div><div class="bar"><span id="filters"></span></div>
+<div id="barTop"></div><div class="bar"><div id="filters" role="group" aria-label="Фильтр"></div><div id="subs" role="group" aria-label="Темы"></div></div>
 <main id="out">Загрузка…</main>
 <nav class="nav" aria-label="Выпуски"><button id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button id="prevBtn">Ранние публикации ›</button></nav>
 <div id="cal" class="cal" hidden></div>
@@ -48,7 +49,9 @@ footer{margin-top:40px;color:var(--mut);font-size:13px}
 </div>
 <script>
 const F=[['all','Все'],['rore','🗣️ Родная Речь'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
-let cur=null,flt='all';
+let cur=null,flt='all',sub='';
+const inTop=x=>flt==='all'||(x._co?flt==='rore':(x.tags||[]).includes(flt));
+const inSub=x=>!sub||(x.cats||[]).includes(sub);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
@@ -60,12 +63,17 @@ return `<article class="sig${im?' has-img':''}">${im}<h4>${n?n+'. ':''}${t} ${es
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
 function render(){const d=cur;let h=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
 const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
-if(flt==='all'&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
-let sec='';d.signals.forEach((x,i)=>{x._n=i+1});
-const sig=d.signals.filter(x=>flt==='all'||(x.tags||[]).includes(flt));
+if(flt==='all'&&!sub&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
+let sec='';d.signals.forEach((x,i)=>{x._n=i+1});(co?co.items:[]).forEach(x=>{x._co=1});
+const pool=[...d.signals,...(co?co.items:[])].filter(inTop),cnt={};pool.forEach(x=>(x.cats||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+if(sub&&!cnt[sub])sub='';const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ru'));
+const sb=document.getElementById('subs');sb.innerHTML=cats.length?[`<button data-c="" class="${sub?'':'on'}">Все темы</button>`,...cats.map(c=>`<button data-c="${esc(c)}" class="${c===sub?'on':''}">${esc(c)}<small>${cnt[c]}</small></button>`)].join(''):'';
+sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{sub=b.dataset.c;render()});
+const sig=d.signals.filter(x=>inTop(x)&&inSub(x)),coi=co?co.items.filter(x=>inTop(x)&&inSub(x)):[];
 if(flt!=='rore')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
-if(co&&(flt==='all'||flt==='rore'))h+=`<section class="co" id="rore"><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>${co.items.map(x=>card(x,0)).join('')}</section>`;
-else if(flt==='rore')h+=`<p class="pub">В этом выпуске нет блока «ГК Родная Речь».</p>`;
+if(co&&coi.length)h+=`<section class="co" id="rore"><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>${coi.map(x=>card(x,0)).join('')}</section>`;
+else if(flt==='rore'&&!co)h+=`<p class="pub">В этом выпуске нет блока «ГК Родная Речь».</p>`;
+if(!sig.length&&!coi.length&&co)h+=`<p class="pub">По этому фильтру новостей нет.</p>`;
 document.getElementById('out').innerHTML=h}
 let IDS=[],curId=null;
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();curId=id;render();navState()}
@@ -79,7 +87,7 @@ IDS=ids;const cal=document.getElementById('cal'),cb=document.getElementById('cal
 cb.onclick=()=>{cal.hidden=!cal.hidden;cb.setAttribute('aria-expanded',String(!cal.hidden));if(!cal.hidden)drawCal()};
 document.getElementById('prevBtn').onclick=()=>{const i=IDS.indexOf(curId);if(i>=0&&i<IDS.length-1)go(IDS[i+1])};
 document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join(' ');
-document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;sub='';document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
 go(ids[0],true)})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
 (()=>{const bar=document.querySelector('.bar');let last=scrollY,tick=false,lock=0;
 addEventListener('scroll',()=>{if(tick)return;if(Date.now()<lock){last=scrollY;return}tick=true;requestAnimationFrame(()=>{const y=scrollY,d=y-last;
