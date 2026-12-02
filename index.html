@@ -31,6 +31,12 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .src{font-size:13px;color:var(--mut)}.src a{color:var(--acc);word-break:break-word}
 .nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:40px 0 0}.nav button{font-size:14px;padding:8px 12px;flex:1 1 auto;white-space:nowrap}.nav button:disabled{opacity:.45;cursor:default}
 .cal{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.cal h5{margin:6px 0 8px;font-size:14px;color:var(--mut)}.cal div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sig{position:relative;overflow:hidden}.ph{pointer-events:none}.ph img{display:block}
+@media (max-width:719px){.ph{margin:-18px -20px 14px;height:132px;background:var(--chip)}.ph .tone{display:none}.ph .pic{width:100%;height:100%;object-fit:cover}}
+@media (min-width:720px){.has-img{padding-left:calc(30% + 12px)}.has-img>:not(.ph){position:relative;z-index:1}
+.ph{position:absolute;inset:0;z-index:0}.ph .tone{position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);object-fit:cover;filter:blur(60px) saturate(.7)}
+.ph .pic{position:absolute;left:0;top:0;width:46%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,#000 35%,transparent 100%);mask-image:linear-gradient(to right,#000 35%,transparent 100%)}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent 0%,color-mix(in srgb,var(--card) 45%,transparent) 26%,color-mix(in srgb,var(--card) 74%,transparent) 48%,color-mix(in srgb,var(--card) 74%,transparent) 100%)}}
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p></header>
@@ -41,14 +47,15 @@ footer{margin-top:40px;color:var(--mut);font-size:13px}
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
 <script>
-const F=[['all','Все'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ'],['rore','🗣️ Родная Речь']];
+const F=[['all','Все'],['rore','🗣️ Родная Речь'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
 let cur=null,flt='all';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
-return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
+const im=x.image?`<div class="ph" aria-hidden="true"><img class="tone" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><img class="pic" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const a=this.closest('.sig');a.classList.remove('has-img');this.parentNode.remove()"></div>`:'';
+return `<article class="sig${im?' has-img':''}">${im}<h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
 <p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
 function render(){const d=cur;let h=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
