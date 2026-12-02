@@ -33,7 +33,7 @@ a{color:var(--acc)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
 /* sticky shrinking header */
 .top{position:sticky;top:0;z-index:6;border-bottom:1px solid transparent;transition:border-color .25s,background-color .25s}
-.top.mini,.bar.stuck{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.top.mini,.top.open{background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .top .wrap{display:flex;align-items:center;gap:28px;padding-top:22px;padding-bottom:22px;font-size:14px;transition:padding .25s}
 .top.mini{border-bottom-color:var(--line)}.top.mini .wrap{padding-top:10px;padding-bottom:10px}
 .brand{display:flex;align-items:center;gap:12px;font:600 16px/1 Montserrat,sans-serif;color:var(--ink);text-decoration:none;transition:font-size .25s}.top.mini .brand{font-size:14px}
@@ -45,10 +45,6 @@ a{color:var(--acc)}
 .sw{all:unset;cursor:pointer;display:block;-webkit-tap-highlight-color:transparent}
 .sw .tr{position:relative;display:block;width:62px;height:32px;border-radius:999px;overflow:hidden;background:linear-gradient(135deg,#ffe2b8,#f7b98f);box-shadow:inset 0 1px 3px rgba(0,0,0,.18);transition:background .5s}
 .sw .tr:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#323a5c,#161a2c);opacity:0;transition:opacity .5s}
-.sw .st{position:absolute;width:2px;height:2px;border-radius:50%;background:#fff;opacity:0;transform:scale(.2);transition:opacity .4s,transform .4s}
-.sw .st:nth-child(1){left:12px;top:9px}.sw .st:nth-child(2){left:20px;top:19px;width:3px;height:3px}.sw .st:nth-child(3){left:27px;top:8px}
-.sw .cl{position:absolute;right:7px;top:15px;width:16px;height:6px;border-radius:6px;background:rgba(255,255,255,.85);transition:transform .5s,opacity .4s}
-.sw .cl:before{content:"";position:absolute;left:4px;top:-4px;width:8px;height:8px;border-radius:50%;background:inherit}
 .sw .kn{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#ffc94a;box-shadow:0 0 0 0 rgba(255,201,74,.5),0 2px 5px rgba(120,60,20,.35);transition:transform .55s cubic-bezier(.65,-0.3,.35,1.3),background .5s,box-shadow .3s}
 .sw .kn svg{position:absolute;inset:3px;width:20px;height:20px;transition:opacity .35s,transform .55s}
 .sw .kn .moon{opacity:0;transform:rotate(-90deg) scale(.4)}
@@ -56,8 +52,6 @@ a{color:var(--acc)}
 .sw:hover .kn .sun{transform:rotate(45deg)}
 .sw:active .kn{width:30px}
 .sw[aria-checked="true"] .tr:before{opacity:1}
-.sw[aria-checked="true"] .st{opacity:.9;transform:scale(1)}
-.sw[aria-checked="true"] .cl{transform:translateX(30px);opacity:0}
 .sw[aria-checked="true"] .kn{transform:translateX(30px) rotate(360deg);background:#e9e4d8;box-shadow:0 0 0 0 rgba(233,228,216,.4),0 2px 5px rgba(0,0,0,.45)}
 .sw[aria-checked="true"]:active .kn{transform:translateX(26px) rotate(360deg)}
 .sw[aria-checked="true"]:hover .kn{box-shadow:0 0 0 5px rgba(233,228,216,.18),0 2px 5px rgba(0,0,0,.45)}
@@ -73,15 +67,27 @@ a{color:var(--acc)}
 h1{font:400 clamp(40px,6.5vw,64px)/1.05 Montserrat,sans-serif;letter-spacing:-.01em;margin:14px 0 8px}
 .pub{color:var(--mut);font-size:13px;margin:0}
 /* filter pills (as in the reference) */
-.bar{position:sticky;top:var(--hh,64px);z-index:5;margin-top:22px;transition:top .25s}
-.bar .wrap{display:flex;flex-direction:column;gap:10px;padding-top:8px;padding-bottom:14px;transition:padding .2s,gap .2s}
-.bar.mini{border-bottom:1px solid var(--line)}.bar.mini .wrap{padding-top:6px;padding-bottom:8px;gap:6px}
-#filters,#subs{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px}#filters::-webkit-scrollbar,#subs::-webkit-scrollbar{display:none}#subs:empty{display:none}
+.links .cat{display:inline-flex;align-items:center;gap:7px}
+.links .cat:after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
+.links .cat[aria-expanded="true"]{color:var(--acc);opacity:1}.links .cat[aria-expanded="true"]:after{transform:translateY(1px) rotate(-135deg)}
+.links .cat b{display:none;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--acc);color:#fff;font:600 11px/18px Inter,sans-serif;text-align:center}.links .cat.has b{display:inline-block}
+/* categories dropdown under the header */
+.top.open{background:var(--bg);border-bottom-color:var(--line)}
+.catp{position:absolute;left:0;right:0;top:100%;z-index:7;background:var(--bg);border-bottom:1px solid var(--line);box-shadow:0 18px 40px -20px rgba(60,30,15,.35);opacity:0;transform:translateY(-8px);pointer-events:none;visibility:hidden;transition:opacity .2s,transform .2s,visibility 0s .2s}
+.catp.show{opacity:1;transform:none;pointer-events:auto;visibility:visible;transition:opacity .2s,transform .2s}
+.catp .wrap{padding-top:18px;padding-bottom:22px;display:grid;gap:12px}
+.catp h6{margin:4px 0 0;font:500 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+#filters,#subs{display:flex;flex-wrap:wrap;gap:10px;padding:2px}#subs:empty,#subs:empty+*{display:none}
+.catp .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:6px}
+.catp .foot button{all:unset;cursor:pointer;font-size:13px;color:var(--acc);font-weight:500}
+/* active filter line above the list */
+.act{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:26px 0 0;font-size:13px;color:var(--mut)}.act[hidden]{display:none}
+.act .pill{font-size:13px;padding:4px 12px;color:var(--acc);border-color:var(--acc)}
+.act button.x{all:unset;cursor:pointer;color:var(--acc);font-weight:500}
 .pill{font:400 15px/1.2 Montserrat,Inter,sans-serif;flex:none;white-space:nowrap;padding:7px 18px;border-radius:999px;border:1.5px solid var(--chipBd);background:transparent;color:var(--ink);cursor:pointer;transition:color .2s,border-color .2s,padding .2s,font-size .2s}
 .pill:hover{border-color:var(--acc);color:var(--acc)}.pill.on{color:var(--acc);border-color:var(--acc)}
 .pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 #subs .pill{font-size:13px;padding:4px 13px;border-width:1px;border-color:color-mix(in srgb,var(--chipBd) 45%,transparent);color:var(--mut)}#subs .pill.on,#subs .pill:hover{color:var(--acc);border-color:var(--acc)}#subs small{opacity:.7;margin-left:6px}
-.bar.mini .pill{font-size:13px;padding:4px 14px}.bar.mini #subs .pill{font-size:12px;padding:2px 10px}
 /* front page: 3 columns like the reference */
 #out{padding:26px 0 0}
 .front{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr) minmax(0,1fr);gap:36px;align-items:start}
@@ -136,15 +142,15 @@ footer{margin:40px 0 64px;color:var(--mut);font-size:12px;max-width:760px}
 @media (max-width:679px){.sum ol{grid-template-columns:1fr}.wrap{padding:0 16px}.top .wrap{gap:16px;padding-top:14px;padding-bottom:14px}.links{gap:16px}
 .front{display:flex;flex-direction:column;gap:0}.front .col{display:contents}.front .col>*{margin:0 0 28px;padding:0;border:0}
 .grid3{grid-template-columns:1fr;gap:32px}.feat h4{font-size:23px}.pill{font-size:14px;padding:6px 15px}.co{padding:20px 16px 24px}}
-@media (prefers-reduced-motion:reduce){.bgfx i{animation:none}.bar,.bar .wrap,.top,.top .wrap,.pill,body,.sw .tr,.sw .tr:before,.sw .kn,.sw .kn svg,.sw .st,.sw .cl,.ph img{transition:none}}
-</style></head><body>
+@media (max-width:520px){.brand{font-size:0;gap:0}.top .wrap{gap:12px}.links{gap:12px;font-size:13.5px}.sw .tr{transform:scale(.88);transform-origin:right center}}
+@media (prefers-reduced-motion:reduce){.bgfx i{animation:none}.catp,.top,.top .wrap,.pill,body,.sw .tr,.sw .tr:before,.sw .kn,.sw .kn svg,</style></head><body>
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="./"><i aria-hidden="true"></i>Тренды&nbsp;HR</a>
-<nav class="links" aria-label="Разделы"><button id="lnkNow" class="on">Главная</button><button id="lnkArc">Архив</button></nav><span class="sp"></span>
-<button class="sw" id="theme" role="switch" aria-checked="false" aria-label="Тёмная тема"><span class="tr" aria-hidden="true"><i class="st"></i><i class="st"></i><i class="st"></i><i class="cl"></i><span class="kn"><svg class="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.2" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></g></svg><svg class="moon" viewBox="0 0 20 20"><path d="M13.6 14.6A6.4 6.4 0 0 1 7.2 4.1a6.4 6.4 0 1 0 8.7 8.7 6.4 6.4 0 0 1-2.3 1.8z" fill="#8d8673"/><circle cx="7" cy="12.5" r="1.1" fill="#cfc8b6"/><circle cx="10.5" cy="15" r=".8" fill="#cfc8b6"/></svg></span></span></button></div></header>
+<nav class="links" aria-label="Разделы"><button id="lnkNow" class="on">Главная</button><button id="lnkCat" class="cat" aria-expanded="false" aria-controls="catp">Категории<b id="catN"></b></button><button id="lnkArc">Архив</button></nav><span class="sp"></span>
+<button class="sw" id="theme" role="switch" aria-checked="false" aria-label="Тёмная тема"><span class="tr" aria-hidden="true"><span class="kn"><svg class="sun" viewBox="0 0 20 20"><circle cx="10" cy="10" r="4.2" fill="#fff6d6"/><g stroke="#fff6d6" stroke-width="1.6" stroke-linecap="round"><path d="M10 1.8v2M10 16.2v2M1.8 10h2M16.2 10h2M4.2 4.2l1.4 1.4M14.4 14.4l1.4 1.4M4.2 15.8l1.4-1.4M14.4 5.6l1.4-1.4"/></g></svg><svg class="moon" viewBox="0 0 20 20"><path d="M13.6 14.6A6.4 6.4 0 0 1 7.2 4.1a6.4 6.4 0 1 0 8.7 8.7 6.4 6.4 0 0 1-2.3 1.8z" fill="#8d8673"/><circle cx="7" cy="12.5" r="1.1" fill="#cfc8b6"/><circle cx="10.5" cy="15" r=".8" fill="#cfc8b6"/></svg></span></span></button></div>
+<div class="catp" id="catp" role="region" aria-label="Категории"><div class="wrap"><h6>Раздел</h6><div id="filters" role="group" aria-label="Раздел"></div><h6>Темы</h6><div id="subs" role="group" aria-label="Темы"></div><div class="foot"><span></span><button id="catReset" type="button">Сбросить фильтры</button></div></div></div></header>
 <div class="wrap"><section id="intro" class="hero"></section></div>
-<div id="barTop"></div><div class="bar" id="bar"><div class="wrap"><div id="filters" role="group" aria-label="Фильтр"></div><div id="subs" role="group" aria-label="Темы"></div></div></div>
-<div class="wrap"><main id="out">Загрузка…</main>
+<div class="wrap"><div id="barTop"></div><div class="act" id="act" hidden></div><main id="out">Загрузка…</main>
 <nav class="nav" aria-label="Выпуски"><button class="pill" id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button class="pill" id="prevBtn">Ранние публикации ›</button></nav>
 <div id="cal" class="cal" hidden></div>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
@@ -196,9 +202,20 @@ if(co&&coi.length)h+=`<section class="co" id="rore"><div class="kick">Компа
 else if(flt==='rore'&&!co)h+=`<p class="empty">В этом выпуске нет блока «ГК Родная Речь».</p>`;
 if(!sig.length&&!coi.length&&co)h+=`<p class="empty">По этому фильтру новостей нет.</p>`;
 const out=document.getElementById('out');out.innerHTML=h;
+const lab=F.find(f=>f[0]===flt)[1],n=(flt!=='all')+!!sub,cb=document.getElementById('lnkCat');cb.classList.toggle('has',n>0);document.getElementById('catN').textContent=n||'';
+document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x.dataset.k===flt));
+const act=document.getElementById('act');act.hidden=!n;act.innerHTML=n?`Показаны:${flt!=='all'?` <button class="pill on" data-r="f">${esc(lab)} ✕</button>`:''}${sub?` <button class="pill on" data-r="s">${esc(sub)} ✕</button>`:''} <button class="x" data-r="a">Показать все</button>`:'';
+act.querySelectorAll('button').forEach(b=>b.onclick=()=>{const r=b.dataset.r;if(r!=='s')flt='all';if(r!=='f')sub='';render()});
 out.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const k=b.dataset.key,f=document.getElementById('f-'+k),v=f.hidden;f.hidden=!v;b.setAttribute('aria-expanded',String(v));b.textContent=v?'Свернуть':'Читать полностью';v?open.add(k):open.delete(k)})}
 /* after changing a filter while scrolled down, bring the list start into view */
-function toList(){const bt=document.getElementById('barTop').getBoundingClientRect().top;if(bt<0)scrollTo({top:scrollY+bt-hh()+1})}
+function toList(){const bt=document.getElementById('barTop').getBoundingClientRect().top;if(bt<hh())scrollTo({top:scrollY+bt-hh()-8})}
+/* categories dropdown */
+const catp=document.getElementById('catp'),catB=document.getElementById('lnkCat');
+function catOpen(v){catp.classList.toggle('show',v);catB.setAttribute('aria-expanded',String(v));document.getElementById('top').classList.toggle('open',v)}
+catB.onclick=e=>{e.stopPropagation();catOpen(!catp.classList.contains('show'))};
+document.addEventListener('click',e=>{if(catp.classList.contains('show')&&!catp.contains(e.target))catOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&catp.classList.contains('show')){catOpen(false);catB.focus()}});
+document.getElementById('catReset').onclick=()=>{flt='all';sub='';render();toList()};
 let IDS=[],curId=null;
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();curId=id;open.clear();render();navState()}
 async function go(id,first){await load(id);document.getElementById('cal').hidden=true;document.getElementById('calBtn').setAttribute('aria-expanded','false');if(!first)scrollTo({top:0})}
@@ -214,18 +231,12 @@ document.getElementById('lnkArc').onclick=()=>{openCal(true);cal.scrollIntoView(
 document.getElementById('lnkNow').onclick=()=>{if(curId!==IDS[0])go(IDS[0]);else scrollTo({top:0,behavior:'smooth'})};
 document.getElementById('prevBtn').onclick=()=>{const i=IDS.indexOf(curId);if(i>=0&&i<IDS.length-1)go(IDS[i+1])};
 document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button class="pill${k==='all'?' on':''}" data-k="${k}">${l}</button>`).join('');
-document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;sub='';document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render();toList()});
+document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;sub='';render();toList()});
 go(ids[0],true)})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
-/* sticky header shrinks on scroll; filter bar sticks right under it */
-const top_=document.getElementById('top'),bar=document.getElementById('bar');
+/* sticky header shrinks on scroll */
+const top_=document.getElementById('top');
 const hh=()=>top_.getBoundingClientRect().height;
 const setH=()=>document.documentElement.style.setProperty('--hh',hh()+'px');
 (window.ResizeObserver?new ResizeObserver(setH).observe(top_):addEventListener('resize',setH));setH();
-(()=>{let last=scrollY,tick=false,lock=0;
-addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{const y=scrollY,d=y-last;
-top_.classList.toggle('mini',y>8);
-const stuck=document.getElementById('barTop').getBoundingClientRect().top<hh()+1;bar.classList.toggle('stuck',stuck);
-if(Date.now()>=lock){const was=bar.classList.contains('mini'),want=!stuck?false:d>6?true:d<-6?false:was;
-if(want!==was){bar.classList.toggle('mini',want);lock=Date.now()+350}
-if(Math.abs(d)>6||!stuck)last=y}else last=y;tick=false})},{passive:true})})();
+(()=>{let tick=false;addEventListener('scroll',()=>{if(tick)return;tick=true;requestAnimationFrame(()=>{top_.classList.toggle('mini',scrollY>8);tick=false})},{passive:true})})();
 </script></body></html>
