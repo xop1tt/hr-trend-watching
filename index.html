@@ -104,7 +104,6 @@ a.pill{text-decoration:none;display:inline-block}a.pill small,.topics small{opac
 .sig .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:0 0 8px;font-weight:500}
 .sig h4{font:400 19px/1.3 Montserrat,sans-serif;margin:0 0 10px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;overflow:hidden}
 .sig .k{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ph0{display:flex;align-items:flex-end;padding:14px 16px;background:linear-gradient(135deg,var(--dbg),var(--ph))}.ph0 span{font:300 56px/1 Montserrat,sans-serif;color:var(--acc);opacity:.7}
 .feat .ph{aspect-ratio:16/11}.feat h4{font-size:28px;line-height:1.22}
 .meta{font-size:12px;color:var(--mut);margin:0 0 10px}.meta span+span:before{content:"·";margin:0 7px}
 .digest{position:relative;margin:14px 0 12px;padding:9px 13px 9px 38px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:14px;line-height:1.5}
@@ -114,7 +113,7 @@ a.pill{text-decoration:none;display:inline-block}a.pill small,.topics small{opac
 /* equal blocks: side cards of the front page get fixed title/digest heights, grids line up via subgrid */
 @media (min-width:680px){.front .col .sig:not(.feat) h4{font-size:17px;-webkit-line-clamp:4;line-clamp:4;min-height:calc(1.3em*4)}.front .col .sig:not(.feat) .meta{min-height:calc(1.6em*3)}.front .col .sig:not(.feat) .digest{min-height:calc(1.5em*5 + 20px)}}
 @supports (grid-template-rows:subgrid){@media (min-width:680px){.grid3{row-gap:0}.grid3>.sig{display:grid;grid-template-rows:subgrid;grid-row:span 8;align-content:start}
-.grid3>.sig>.ph{grid-row:1}.grid3>.sig>.k{grid-row:2}.grid3>.sig>h4{grid-row:3}.grid3>.sig>.digest{grid-row:4;align-self:stretch}.grid3>.sig>.meta{grid-row:5}.grid3>.sig>.more{grid-row:6;justify-self:start;align-self:start}.grid3>.sig>.full{grid-row:7}.grid3>.sig:after{content:"";grid-row:8;height:40px}}}
+.grid3>.sig>.ph{grid-row:1}.grid3>.sig>.k{grid-row:2}.grid3>.sig>h4{grid-row:3}.grid3>.sig>.digest{grid-row:4;align-self:stretch}.grid3>.sig>.meta{grid-row:5}.grid3>.sig>.more{grid-row:6;justify-self:start;align-self:start}.grid3>.sig>.full{grid-row:7}.grid3>.sig:after{content:"";grid-row:8;height:40px}.grid3>.sig.noimg{display:block;padding-bottom:40px}.grid3>.sig.noimg:after{display:none}}}
 .more{all:unset;cursor:pointer;font-size:13px;color:var(--acc);font-weight:500;display:inline-flex;align-items:center;gap:6px;padding:4px 0}
 .more:after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);transition:transform .2s}
 .more[aria-expanded="true"]:after{transform:translateY(1px) rotate(-135deg)}
@@ -150,7 +149,7 @@ footer{margin:40px 0 64px;color:var(--mut);font-size:12px;max-width:760px}
 @media (max-width:679px){.sum ol{grid-template-columns:1fr}.wrap{padding:0 16px}.top .wrap{gap:16px;padding-top:14px;padding-bottom:14px}.links{gap:16px}
 .front{display:flex;flex-direction:column;gap:0}.front .col{display:contents}.front .col>*{margin:0 0 28px;padding:0;border:0}
 .grid3{grid-template-columns:1fr;gap:32px}.feat h4{font-size:23px}.pill{font-size:14px;padding:6px 15px}.co{padding:20px 16px 24px}}
-@media (max-width:520px){.brand{font-size:0;gap:0}.top .wrap{gap:12px}.links{gap:12px;font-size:13.5px}.sw .tr{transform:scale(.88);transform-origin:right center}}
+@media (max-width:520px){.brand,.top.mini .brand{font-size:0;gap:0}.top .wrap{gap:12px}.links{gap:12px;font-size:13.5px}.sw .tr{transform:scale(.88);transform-origin:right center}}
 @media (prefers-reduced-motion:reduce){.bgfx i{animation:none}.catp,.top,.top .wrap,.pill,body,.sw .tr,.sw .tr:before,.sw .kn,.sw .kn svg,.totop,</style></head><body>
 <div class="bgfx" aria-hidden="true"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
 <header class="top" id="top"><div class="wrap"><a class="brand" href="./"><i aria-hidden="true"></i>Тренды&nbsp;HR</a>
@@ -187,11 +186,10 @@ let t=[];try{t=m[2]?m[2].split(',').map(decodeURIComponent).filter(Boolean):[]}c
 const catHash=(k,t)=>'#/c/'+k+(t&&t.length?'/'+t.map(encodeURIComponent).join(','):'');
 function goHome(){if(location.hash)history.pushState(null,'',location.pathname+location.search);render();scrollTo({top:0})}
 function card(x,o){const key=(x._co?'c':'s')+x._i,isOpen=open.has(key),t=(x.tags||[]).map(k=>em[k]).join(' ');
-const ph0=`<figure class="ph ph0" aria-hidden="true"><span>${x._n?pad(x._n):'🗣️'}</span></figure>`;
-const im=x.image?`<figure class="ph" aria-hidden="true"><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.outerHTML=this.closest('.sig').dataset.ph"></figure>`:ph0;
+const im=x.image?`<figure class="ph" aria-hidden="true"><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const a=this.closest('.sig');a.classList.add('noimg');this.parentNode.remove()"></figure>`:'';
 const k=[x._n?pad(x._n):'',esc(x._co?(x.area||''):(x.section||x.area||'')),t].filter(Boolean).join(' · ');
 const meta=[x._co?'':x.area,x.geo,x.date].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
-return `<article class="sig${o&&o.feat?' feat':''}" data-ph="${esc(ph0)}"${o&&o.ord!=null?` style="order:${o.ord}"`:''}>${im}${k?`<p class="k">${k}</p>`:''}<h4>${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко"><span>${esc(x.digest)}</span></div>`:''}<p class="meta">${meta}</p>
+return `<article class="sig${o&&o.feat?' feat':''}${x.image?'':' noimg'}"${o&&o.ord!=null?` style="order:${o.ord}"`:''}>${im}${k?`<p class="k">${k}</p>`:''}<h4>${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко"><span>${esc(x.digest)}</span></div>`:''}<p class="meta">${meta}</p>
 <button class="more" data-key="${key}" aria-expanded="${isOpen}" aria-controls="f-${key}">${isOpen?'Свернуть':'Читать полностью'}</button>
 <div class="full" id="f-${key}"${isOpen?'':' hidden'}><p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p>${x.comment?`<div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>`:''}${x.comment_ad?`<div class="com ad"><span class="lbl">📣 Для рекламной индустрии.</span> ${esc(x.comment_ad)}</div>`:''}
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></div></article>`}
