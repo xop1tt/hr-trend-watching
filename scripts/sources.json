@@ -15,7 +15,6 @@
     {"name": "КонсультантПлюс", "url": "https://www.consultant.ru/rss/hotdocs.xml"},
     {"name": "Гарант", "url": "https://www.garant.ru/rss/"},
     {"name": "Sostav", "url": "https://www.sostav.ru/rss"},
-    {"name": "AdIndex", "url": "https://adindex.ru/rss.xml"},
     {"name": "Хабр: HR", "url": "https://habr.com/ru/rss/hubs/hr_management/articles/?fl=ru"}
   ],
   "hr_keywords": {

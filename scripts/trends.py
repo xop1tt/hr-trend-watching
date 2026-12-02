@@ -119,6 +119,23 @@ def tags_for(title, text):
 
 
 # ---------- источники ----------
+def lenient_rss(xml):
+    """Last resort for broken XML: rebuild <item> elements with regexes."""
+    root = ET.Element('rss')
+    for block in re.findall(r'<item\b.*?</item>', xml, re.S):
+        it = ET.SubElement(root, 'item')
+        for tag in ('title', 'link', 'description', 'pubDate'):
+            m = re.search(r'<%s[^>]*>(.*?)</%s>' % (tag, tag), block, re.S)
+            if m:
+                v = m.group(1).strip()
+                v = re.sub(r'^<!\[CDATA\[(.*)\]\]>$', r'\1', v, flags=re.S)
+                ET.SubElement(it, tag).text = html.unescape(v) if tag != 'description' else v
+        m = re.search(r'<enclosure[^>]+url=["\']([^"\']+)', block)
+        if m:
+            ET.SubElement(it, 'enclosure', url=m.group(1), type='image/jpeg')
+    return root
+
+
 def read_rss(src):
     xml = fetch(src['url'])
     try:
@@ -127,7 +144,10 @@ def read_rss(src):
         # some feeds have stray '&' or control characters: repair and retry once
         xml = re.sub(r'&(?!(?:[a-zA-Z]+|#\d+|#x[0-9a-fA-F]+);)', '&amp;', xml)
         xml = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', xml)
-        root = ET.fromstring(xml.encode('utf-8', 'replace'))
+        try:
+            root = ET.fromstring(xml.encode('utf-8', 'replace'))
+        except ET.ParseError:
+            root = lenient_rss(xml)
     out = []
     for it in root.iter():
         if local(it.tag) not in ('item', 'entry'):
