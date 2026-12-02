@@ -3,6 +3,7 @@
 Static site with the monthly HR trend watching digest («Тренды HR»), deployed on Netlify at https://hr-trend.netlify.app (Netlify project `hr-trend`, site id c8665c1f-6543-4804-b607-73b864d47e82). The site was renamed from hr-trend-watching on 2026-12-02 at the user's request: the old hr-trend-watching.netlify.app address no longer works, so always link https://hr-trend.netlify.app in notifications.
 
 - `index.html` renders the issues; opens the newest issue; older issues via the «Календарь публикаций» and «Ранние публикации ›» buttons at the bottom.
+- Look (since 2026-12-02): news-portal style — warm cream background with peach glow, Montserrat light headlines + Inter body, outline pill filters with terracotta accent, terracotta «Коротко о месяце» block, editorial 2-column card grid with the first signal as a wide lead. Light and dark themes: defaults to the system setting; the switch in the top bar saves the choice in localStorage (`theme`).
 - `data/index.json` lists issue ids (`YYYY-MM`).
 - `data/YYYY-MM.json` holds one issue: `summary`, `signals[]` (title, section, area, geo, date, sources[], fact, comment, comment_ad, digest, tags, image, cats), and an optional `company` block (title, about, channel, site, items[]) shown at the end of the issue as a separate category. `digest` is a one-sentence plain-language gist shown in a ✨ bubble right under the title of each card. International practices and the vacancies block were removed at the user's request (2026-12-01): only Russian-market signals.
 

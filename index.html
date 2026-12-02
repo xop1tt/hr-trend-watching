@@ -2,53 +2,110 @@
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Тренды HR</title>
 <meta name="robots" content="noindex">
+<script>(function(){var t=null;try{t=localStorage.getItem('theme')}catch(e){}if(t==='light'||t==='dark')document.documentElement.dataset.theme=t})()</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5fd0;--cbg:#eef3fd;--cbd:#c9d8f7;--chip:#efeee9;--dbg:#fbf6e6;--dbd:#eedfae;--abg:#f4effc;--abd:#d9cbf2}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mut:#a09f98;--line:#33322f;--acc:#8fb0ff;--cbg:#1d2638;--cbd:#2e3d5c;--chip:#2a2a27;--dbg:#2b271a;--dbd:#4a4128;--abg:#271f36;--abd:#45365f}}
-*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
-header h1{font-size:28px;margin:0 0 6px}header p{color:var(--mut);margin:0 0 16px}
-.bar{display:flex;flex-direction:column;gap:8px;align-items:stretch;margin:20px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
-select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
-#subs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#subs::-webkit-scrollbar{display:none}#subs:empty{display:none}#subs button{flex:none;white-space:nowrap;font-size:13px;padding:4px 11px;background:var(--chip);border-color:transparent;color:var(--mut)}#subs button.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}#subs button small{opacity:.7;margin-left:4px}
-#filters{display:flex;gap:8px;flex:none;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#filters::-webkit-scrollbar{display:none}#filters button{flex:none;white-space:nowrap}
-.bar,.bar select,.bar button{transition:padding .2s ease,font-size .2s ease,margin .2s ease}
-.bar.mini{padding:5px 0;gap:5px}.bar.mini #subs button{font-size:11px;padding:2px 8px}.bar.mini select,.bar.mini button{font-size:12px;padding:3px 9px}.bar.mini #filters{gap:6px}
-@media (prefers-reduced-motion:reduce){.bar,.bar select,.bar button{transition:none}}
-button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-
-h2.month{font-size:24px;margin:28px 0 4px}.pub{color:var(--mut);font-size:14px;margin:0 0 16px}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}.sum li{margin:4px 0}
-h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:32px 0 10px}
-.sig{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:12px 0}
-.sig h4{margin:0 0 10px;font-size:18px;line-height:1.35}
-.meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.meta span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mut)}
-.lbl{font-weight:600}.fact{margin:0 0 12px}
-.com{background:var(--cbg);border:1px solid var(--cbd);border-radius:10px;padding:10px 14px;margin:0 0 10px}
-.digest{position:relative;margin:14px 0 12px;padding:10px 14px 10px 40px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:15px}
+:root{color-scheme:light;
+--bg:#faf6f1;--glow1:rgba(246,200,178,.55);--glow2:rgba(250,222,205,.7);--ink:#2b2724;--mut:#8a7f77;--line:#e8ded4;
+--acc:#b05f49;--block:#a85d48;--blockInk:#fff;--chipBd:#5a524c;
+--dbg:#f7e7dc;--dbd:#ecd0bf;--cbg:rgba(255,255,255,.55);--abg:#efeae4;--abd:#a99d93;--ph:#eee4da;--panel:rgba(255,255,255,.6)}
+:root[data-theme="dark"]{color-scheme:dark;
+--bg:#211f1d;--glow1:rgba(150,92,66,.38);--glow2:rgba(110,70,52,.32);--ink:#f2ece6;--mut:#a69c93;--line:#433d38;
+--acc:#e0947c;--block:#a85d48;--blockInk:#fff;--chipBd:#d9d1c9;
+--dbg:#3a2c25;--dbd:#5a4236;--cbg:rgba(255,255,255,.04);--abg:rgba(255,255,255,.06);--abd:#7d7168;--ph:#2f2b28;--panel:rgba(255,255,255,.05)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;
+--bg:#211f1d;--glow1:rgba(150,92,66,.38);--glow2:rgba(110,70,52,.32);--ink:#f2ece6;--mut:#a69c93;--line:#433d38;
+--acc:#e0947c;--block:#a85d48;--blockInk:#fff;--chipBd:#d9d1c9;
+--dbg:#3a2c25;--dbd:#5a4236;--cbg:rgba(255,255,255,.04);--abg:rgba(255,255,255,.06);--abd:#7d7168;--ph:#2f2b28;--panel:rgba(255,255,255,.05)}}
+*{box-sizing:border-box}html,body{overflow-anchor:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:background-color .3s,color .3s}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(42vw 42vw at 88% 6%,var(--glow1),transparent 70%),radial-gradient(38vw 38vw at 4% 70%,var(--glow2),transparent 70%)}
+a{color:var(--acc)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px 72px}
+.h{font-family:Montserrat,Inter,system-ui,sans-serif}
+/* top nav */
+.top{display:flex;align-items:center;gap:24px;padding:22px 0;font-size:13px}
+.brand{display:flex;align-items:center;gap:10px;font:600 15px/1 Montserrat,sans-serif;letter-spacing:.01em;color:var(--ink);text-decoration:none}
+.brand i{width:22px;height:14px;display:inline-block;background:linear-gradient(var(--ink),var(--ink)) 0 0/100% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 6px/70% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) 0 12px/40% 2px no-repeat}
+.links{display:flex;gap:22px;margin-left:12px}.links button{all:unset;cursor:pointer;color:var(--ink);opacity:.8}.links button.on{color:var(--acc);opacity:1}.links button:hover{opacity:1}
+.links button:focus-visible,.sw:focus-visible{outline:2px solid var(--acc);outline-offset:3px;border-radius:4px}
+.sp{flex:1}
+.sw{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--mut);font-size:12px}
+.sw .tr{position:relative;width:34px;height:18px;border-radius:999px;background:var(--ink);transition:background .3s}
+.sw .tr:after{content:"";position:absolute;top:3px;left:3px;width:12px;height:12px;border-radius:50%;background:var(--bg);transition:transform .25s}
+.sw[aria-checked="true"] .tr:after{transform:translateX(16px)}
+/* hero */
+.hero{padding:28px 0 8px}
+.kick{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;align-items:center;gap:12px}
+.kick:after{content:"";height:1px;width:48px;background:currentColor;opacity:.6}
+h1{font:300 clamp(40px,7vw,68px)/1.05 Montserrat,sans-serif;letter-spacing:-.01em;margin:12px 0 10px}
+.pub{color:var(--mut);font-size:13px;margin:0}
+.sum{margin:28px 0 0;background:var(--block);color:var(--blockInk);padding:20px 24px 22px}
+.sum .kick{color:rgba(255,255,255,.85)}
+.sum ol{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 28px;counter-reset:s}
+.sum li{counter-increment:s;font-size:14px;line-height:1.55}
+.sum li:before{content:counter(s,decimal-leading-zero);display:block;font:300 26px/1.2 Montserrat,sans-serif;margin-bottom:4px}
+/* filters */
+.bar{display:flex;flex-direction:column;gap:10px;margin:28px 0 8px;position:sticky;top:0;z-index:3;padding:12px 0;background:color-mix(in srgb,var(--bg) 88%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+#filters,#subs{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}#filters::-webkit-scrollbar,#subs::-webkit-scrollbar{display:none}#subs:empty{display:none}
+.pill{font:inherit;font-size:13px;flex:none;white-space:nowrap;padding:5px 14px;border-radius:999px;border:1px solid var(--chipBd);background:transparent;color:var(--ink);cursor:pointer;transition:color .2s,border-color .2s,padding .2s,font-size .2s}
+.pill:hover{border-color:var(--acc)}.pill.on{color:var(--acc);border-color:var(--acc)}
+.pill:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#subs .pill{font-size:12px;padding:3px 11px;border-color:var(--line);color:var(--mut)}#subs .pill.on{color:var(--acc);border-color:var(--acc)}#subs small{opacity:.7;margin-left:5px}
+.bar{transition:padding .2s ease,gap .2s ease}
+.bar.mini{padding:6px 0;gap:6px}.bar.mini .pill{font-size:12px;padding:3px 11px}.bar.mini #subs .pill{font-size:11px;padding:2px 8px}
+@media (prefers-reduced-motion:reduce){.bar,.pill,body,.sw .tr,.sw .tr:after{transition:none}}
+/* sections & cards */
+h3.sec{display:flex;align-items:center;gap:14px;font:500 11px/1 Inter,sans-serif;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:44px 0 22px}
+h3.sec:after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 44px;align-items:start}
+.sig{min-width:0}
+.ph{margin:0 0 18px;aspect-ratio:16/10;background:var(--ph);overflow:hidden}
+.ph img{display:block;width:100%;height:100%;object-fit:cover;filter:saturate(.85)}
+.sig .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--acc);margin:0 0 8px;font-weight:500}
+.sig h4{font:400 21px/1.3 Montserrat,sans-serif;margin:0 0 12px;letter-spacing:-.005em}
+.meta{font-size:12px;color:var(--mut);margin:0 0 12px}.meta span+span:before{content:"·";margin:0 7px}
+.fact{margin:0 0 14px;font-size:14px}
+.lbl{font-weight:600}
+.digest{position:relative;margin:16px 0 14px;padding:10px 14px 10px 40px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:14px}
 .digest:before{content:"✨";position:absolute;left:13px;top:9px}
 .digest:after{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:var(--dbg);border-left:1px solid var(--dbd);border-top:1px solid var(--dbd);transform:rotate(45deg)}
-.co{margin:40px 0 0;padding:18px 18px 6px;border:1px solid var(--line);border-radius:16px;background:var(--chip)}.co h3{margin:0 0 4px;font-size:20px}.co p.about{margin:0 0 8px;color:var(--mut);font-size:14px}.co .sig{margin:12px 0}
-.src{font-size:13px;color:var(--mut)}.src a{color:var(--acc);word-break:break-word}
-.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:40px 0 0}.nav button{font-size:14px;padding:8px 12px;flex:1 1 auto;white-space:nowrap}.nav button:disabled{opacity:.45;cursor:default}
-.cal{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.cal h5{margin:6px 0 8px;font-size:14px;color:var(--mut)}.cal div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.sig{position:relative;overflow:hidden}.ph{pointer-events:none}.ph img{display:block}
-@media (max-width:719px){.ph{margin:-18px -20px 14px;height:132px;background:var(--chip)}.ph .tone{display:none}.ph .pic{width:100%;height:100%;object-fit:cover}}
-@media (min-width:720px){.has-img{padding-left:calc(30% + 12px)}.has-img>:not(.ph){position:relative;z-index:1}
-.ph{position:absolute;inset:0;z-index:0}.ph .tone{position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);object-fit:cover;filter:blur(60px) saturate(.7)}
-.ph .pic{position:absolute;left:0;top:0;width:46%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,#000 35%,transparent 100%);mask-image:linear-gradient(to right,#000 35%,transparent 100%)}
-.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent 0%,color-mix(in srgb,var(--card) 45%,transparent) 26%,color-mix(in srgb,var(--card) 74%,transparent) 48%,color-mix(in srgb,var(--card) 74%,transparent) 100%)}}
-.com.ad{background:var(--abg);border-color:var(--abd)}
-footer{margin-top:40px;color:var(--mut);font-size:13px}
+.com{border-left:2px solid var(--acc);background:var(--cbg);padding:10px 14px;margin:0 0 12px;font-size:14px}
+.com.ad{border-left-color:var(--abd);background:var(--abg)}
+.src{font-size:12px;color:var(--mut);padding-top:12px;border-top:1px solid var(--line)}.src a{word-break:break-word;text-decoration:none}.src a:hover{text-decoration:underline}
+@media (min-width:880px){
+.lead{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:40px;align-items:start}
+.lead .ph{margin:0;aspect-ratio:4/3}.lead h4{font-size:30px;line-height:1.2;font-weight:300}}
+@media (max-width:879px){.grid{grid-template-columns:1fr;gap:36px}}
+/* company */
+.co{margin:56px 0 0;padding:26px 26px 30px;background:var(--panel);border:1px solid var(--line)}
+.co .kick{color:var(--acc)}
+.co h3{font:300 32px/1.15 Montserrat,sans-serif;margin:10px 0 8px}.co p.about{margin:0 0 26px;color:var(--mut);font-size:14px;max-width:760px}
+.empty{color:var(--mut);margin:36px 0}
+/* bottom nav */
+.nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:56px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.nav .pill{font-size:14px;padding:8px 18px}.nav .pill:disabled{opacity:.4;cursor:default;border-color:var(--chipBd);color:var(--ink)}
+.cal{margin:16px 0 0;background:var(--panel);border:1px solid var(--line);padding:14px 18px}.cal h5{margin:6px 0 10px;font:500 11px/1 Inter,sans-serif;letter-spacing:.12em;color:var(--mut)}.cal div{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+footer{margin-top:40px;color:var(--mut);font-size:12px;max-width:760px}
+@media (max-width:600px){.wrap{padding:0 16px 56px}.top{gap:14px}.links{margin-left:0;gap:16px}.sw span{display:none}.brand b{display:none}.sum{padding:18px}.co{padding:20px 16px 24px}.sig h4{font-size:19px}}
 </style></head><body><div class="wrap">
-<header><h1>Тренды HR</h1></header>
-<section id="intro"></section><div id="barTop"></div><div class="bar"><div id="filters" role="group" aria-label="Фильтр"></div><div id="subs" role="group" aria-label="Темы"></div></div>
+<header class="top"><a class="brand" href="./"><i aria-hidden="true"></i>Тренды&nbsp;HR</a>
+<nav class="links" aria-label="Разделы"><button id="lnkNow" class="on">Свежий выпуск</button><button id="lnkArc">Архив</button></nav><span class="sp"></span>
+<button class="sw" id="theme" role="switch" aria-checked="false" aria-label="Тёмная тема"><span id="themeTxt">Тёмная тема</span><span class="tr" aria-hidden="true"></span></button></header>
+<section id="intro" class="hero"></section><div id="barTop"></div><div class="bar"><div id="filters" role="group" aria-label="Фильтр"></div><div id="subs" role="group" aria-label="Темы"></div></div>
 <main id="out">Загрузка…</main>
-<nav class="nav" aria-label="Выпуски"><button id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button id="prevBtn">Ранние публикации ›</button></nav>
+<nav class="nav" aria-label="Выпуски"><button class="pill" id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button class="pill" id="prevBtn">Ранние публикации ›</button></nav>
 <div id="cal" class="cal" hidden></div>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
 <script>
+/* theme: stored choice, otherwise system preference */
+(()=>{const root=document.documentElement,btn=document.getElementById('theme'),mq=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
+const sync=()=>{const d=isDark();btn.setAttribute('aria-checked',String(d));document.getElementById('themeTxt').textContent=d?'Тёмная тема':'Светлая тема';btn.title=d?'Включить светлую тему':'Включить тёмную тему'};
+btn.onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}sync()};
+mq.addEventListener&&mq.addEventListener('change',sync);sync()})();
 const F=[['all','Все'],['rore','🗣️ Родная Речь'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
 let cur=null,flt='all',sub='';
 const inTop=x=>flt==='all'||(x._co?flt==='rore':(x.tags||[]).includes(flt));
@@ -57,37 +114,45 @@ const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
 const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
-function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
-const im=x.image?`<div class="ph" aria-hidden="true"><img class="tone" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><img class="pic" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const a=this.closest('.sig');a.classList.remove('has-img');this.parentNode.remove()"></div>`:'';
-return `<article class="sig${im?' has-img':''}">${im}<h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}${x.geo?`<span>${esc(x.geo)}</span>`:''}<span>${esc(x.date)}</span></div>
+const pad=n=>String(n).padStart(2,'0');
+function card(x,n,lead){const t=(x.tags||[]).map(k=>em[k]).join(' ');
+const im=x.image?`<figure class="ph" aria-hidden="true"><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.closest('.sig').classList.remove('lead');this.parentNode.remove()"></figure>`:'';
+const k=[n?pad(n):'',x.area?esc(x.area):'',t].filter(Boolean).join(' · ');
+return `<article class="sig${lead&&im?' lead':''}">${im}<div class="body">${k?`<p class="k">${k}</p>`:''}<h4>${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<p class="meta">${x.geo?`<span>${esc(x.geo)}</span>`:''}<span>${esc(x.date)}</span></p>
 <p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p>${x.comment?`<div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>`:''}${x.comment_ad?`<div class="com ad"><span class="lbl">📣 Для рекламной индустрии.</span> ${esc(x.comment_ad)}</div>`:''}
-<div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
-function render(){const d=cur;let t=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}${d.auto?' · собран автоматически из новостных лент':''}</p>`;let h='';
+<div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></div></article>`}
+function render(){const d=cur;const fresh=curId===IDS[0];
+let t=`<div class="kick">${fresh?'Свежий выпуск':'Архив'} · сигналов: ${d.signals.length}</div><h1>${esc(d.month)}</h1><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}${d.auto?' · собран автоматически из новостных лент':''}</p>`;let h='';
+document.getElementById('lnkNow').classList.toggle('on',fresh);
 const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
-if(d.summary&&d.summary.length)t+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
-let sec='';d.signals.forEach((x,i)=>{x._n=i+1});(co?co.items:[]).forEach(x=>{x._co=1});
+if(d.summary&&d.summary.length)t+=`<div class="sum"><div class="kick">Коротко о месяце</div><ol>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div>`;
+d.signals.forEach((x,i)=>{x._n=i+1});(co?co.items:[]).forEach(x=>{x._co=1});
 const pool=[...d.signals,...(co?co.items:[])].filter(inTop),cnt={};pool.forEach(x=>(x.cats||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
 if(sub&&!cnt[sub])sub='';const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ru'));
-const sb=document.getElementById('subs');sb.innerHTML=cats.length?[`<button data-c="" class="${sub?'':'on'}">Все темы</button>`,...cats.map(c=>`<button data-c="${esc(c)}" class="${c===sub?'on':''}">${esc(c)}<small>${cnt[c]}</small></button>`)].join(''):'';
+const sb=document.getElementById('subs');sb.innerHTML=cats.length?[`<button class="pill${sub?'':' on'}" data-c="">Все темы</button>`,...cats.map(c=>`<button class="pill${c===sub?' on':''}" data-c="${esc(c)}">${esc(c)}<small>${cnt[c]}</small></button>`)].join(''):'';
 sb.querySelectorAll('button').forEach(b=>b.onclick=()=>{sub=b.dataset.c;render()});
 const sig=d.signals.filter(x=>inTop(x)&&inSub(x)),coi=co?co.items.filter(x=>inTop(x)&&inSub(x)):[];
-if(flt!=='rore')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
-if(co&&coi.length)h+=`<section class="co" id="rore"><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>${coi.map(x=>card(x,0)).join('')}</section>`;
-else if(flt==='rore'&&!co)h+=`<p class="pub">В этом выпуске нет блока «ГК Родная Речь».</p>`;
-if(!sig.length&&!coi.length&&co)h+=`<p class="pub">По этому фильтру новостей нет.</p>`;
+if(flt!=='rore'){const secs=[];sig.forEach(x=>{const l=secs[secs.length-1];if(!l||l.n!==x.section)secs.push({n:x.section,a:[x]});else l.a.push(x)});
+let first=true;secs.forEach(s=>{h+=`<h3 class="sec">${esc(s.n)}</h3><div class="grid">${s.a.map(x=>{const c=card(x,x._n,first);first=false;return c}).join('')}</div>`})}
+if(co&&coi.length)h+=`<section class="co" id="rore"><div class="kick">Компания</div><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p><div class="grid">${coi.map(x=>card(x,0)).join('')}</div></section>`;
+else if(flt==='rore'&&!co)h+=`<p class="empty">В этом выпуске нет блока «ГК Родная Речь».</p>`;
+if(!sig.length&&!coi.length&&co)h+=`<p class="empty">По этому фильтру новостей нет.</p>`;
 document.getElementById('intro').innerHTML=t;document.getElementById('out').innerHTML=h}
 let IDS=[],curId=null;
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();curId=id;render();navState()}
 async function go(id,first){await load(id);document.getElementById('cal').hidden=true;document.getElementById('calBtn').setAttribute('aria-expanded','false');if(!first)scrollTo({top:0})}
 function navState(){const i=IDS.indexOf(curId),pb=document.getElementById('prevBtn');pb.disabled=!(i>=0&&i<IDS.length-1);pb.title=pb.disabled?'Более ранних выпусков пока нет':'Открыть выпуск: '+mname(IDS[i+1])}
 function drawCal(){const by={};IDS.forEach(id=>{(by[id.slice(0,4)]=by[id.slice(0,4)]||[]).push(id)});
-document.getElementById('cal').innerHTML=Object.keys(by).sort().reverse().map(y=>`<h5>${y}</h5><div>${by[y].map(id=>`<button data-id="${id}" class="${id===curId?'on':''}">${MN[+id.slice(5)-1]}${id===IDS[0]?' · свежий':''}</button>`).join('')}</div>`).join('');
+document.getElementById('cal').innerHTML=Object.keys(by).sort().reverse().map(y=>`<h5>${y}</h5><div>${by[y].map(id=>`<button class="pill${id===curId?' on':''}" data-id="${id}">${MN[+id.slice(5)-1]}${id===IDS[0]?' · свежий':''}</button>`).join('')}</div>`).join('');
 document.querySelectorAll('#cal button').forEach(b=>b.onclick=()=>go(b.dataset.id))}
 (async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
 IDS=ids;const cal=document.getElementById('cal'),cb=document.getElementById('calBtn');
-cb.onclick=()=>{cal.hidden=!cal.hidden;cb.setAttribute('aria-expanded',String(!cal.hidden));if(!cal.hidden)drawCal()};
+const openCal=v=>{cal.hidden=!v;cb.setAttribute('aria-expanded',String(v));if(v)drawCal()};
+cb.onclick=()=>openCal(cal.hidden);
+document.getElementById('lnkArc').onclick=()=>{openCal(true);cal.scrollIntoView({behavior:'smooth',block:'center'})};
+document.getElementById('lnkNow').onclick=()=>{if(curId!==IDS[0])go(IDS[0]);else scrollTo({top:0,behavior:'smooth'})};
 document.getElementById('prevBtn').onclick=()=>{const i=IDS.indexOf(curId);if(i>=0&&i<IDS.length-1)go(IDS[i+1])};
-document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join(' ');
+document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button class="pill${k==='all'?' on':''}" data-k="${k}">${l}</button>`).join('');
 document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;sub='';document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
 go(ids[0],true)})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
 (()=>{const bar=document.querySelector('.bar');let last=scrollY,tick=false,lock=0;
