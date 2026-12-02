@@ -20,14 +20,14 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}.meta span{background:var(--chip);border-radius:6px;padding:2px 8px;font-size:13px;color:var(--mut)}
 .lbl{font-weight:600}.fact{margin:0 0 12px}
 .com{background:var(--cbg);border:1px solid var(--cbd);border-radius:10px;padding:10px 14px;margin:0 0 10px}
-.digest{position:relative;margin:16px 0 2px;padding:10px 14px 10px 40px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:15px}
+.digest{position:relative;margin:14px 0 12px;padding:10px 14px 10px 40px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:15px}
 .digest:before{content:"✨";position:absolute;left:13px;top:9px}
 .digest:after{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:var(--dbg);border-left:1px solid var(--dbd);border-top:1px solid var(--dbd);transform:rotate(45deg)}
 .src{font-size:13px;color:var(--mut)}.src a{color:var(--acc);word-break:break-word}
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p>
-<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Жёлтый пузырёк ✨ внизу карточки пересказывает суть сигнала одной фразой. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ.</div></header>
+<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Жёлтый пузырёк ✨ под заголовком пересказывает суть сигнала одной фразой. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ.</div></header>
 <div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
 <main id="out">Загрузка…</main>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
@@ -38,9 +38,9 @@ let cur=null,flt='all';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
-return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4><div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
+return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
 <p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
-<div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}</article>`}
+<div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
 function render(){const d=cur;let h=`<h2 class="month">Выпуск: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
 if(flt==='all'&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
 let sec='';d.signals.forEach((x,i)=>{x._n=i+1});
