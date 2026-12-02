@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Сбор и сборка выпусков «Тренды HR» без ИИ.
+
+  python scripts/trends.py collect [--dry-run]       # раз в день: RSS + Telegram -> data/pool/YYYY-MM.json
+  python scripts/trends.py build [--month YYYY-MM]    # 3-го числа: пул прошлого месяца -> data/YYYY-MM.json
+
+Только стандартная библиотека Python. Источники и ключевые слова — в scripts/sources.json.
+"""
+import argparse, datetime as dt, email.utils, hashlib, html, json, os, re, sys, time
+import urllib.request, urllib.error
+import xml.etree.ElementTree as ET
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DATA = os.path.join(ROOT, 'data')
+POOL = os.path.join(DATA, 'pool')
+IMG = os.path.join(ROOT, 'images')
+CFG = json.load(open(os.path.join(ROOT, 'scripts', 'sources.json'), encoding='utf-8'))
+UA = 'Mozilla/5.0 (compatible; trends-hr-bot/1.0; +https://hr-trend.netlify.app)'
+MSK = dt.timezone(dt.timedelta(hours=3))
+MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа',
+              'сентября', 'октября', 'ноября', 'декабря']
+MONTHS_NOM = ['Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь', 'Июль', 'Август',
+              'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь']
+
+
+def log(*a):
+    print(*a, file=sys.stderr, flush=True)
+
+
+def fetch(url, binary=False, timeout=25):
+    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ru,en;q=0.8'})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        data = r.read(6_000_000)
+        if binary:
+            return data, r.headers.get('Content-Type', '')
+        cs = r.headers.get_content_charset() or 'utf-8'
+        m = re.search(rb'encoding=["\']([\w-]+)', data[:200])
+        if m:
+            cs = m.group(1).decode()
+        return data.decode(cs, 'replace')
+
+
+def clean(s):
+    s = html.unescape(re.sub(r'<br\s*/?>', '\n', s or '', flags=re.I))
+    s = re.sub(r'<[^>]+>', ' ', s)
+    s = html.unescape(s)
+    return re.sub(r'[ \t\xa0]+', ' ', re.sub(r'\s*\n\s*', '\n', s)).strip()
+
+
+def first_paragraph(s, limit=700):
+    s = clean(s)
+    para = next((p.strip() for p in s.split('\n') if len(p.strip()) > 40), s.strip())
+    if len(para) > limit:
+        cut = para[:limit]
+        para = cut[:max(cut.rfind('. '), cut.rfind('! '), cut.rfind('? ')) + 1] or cut.rstrip() + '…'
+    return para
+
+
+def first_sentence(s, limit=260):
+    s = first_paragraph(s, 2000)
+    m = re.match(r'(.{30,}?[.!?…])(\s|$)', s)
+    out = m.group(1) if m else s
+    return out if len(out) <= limit else out[:limit].rsplit(' ', 1)[0] + '…'
+
+
+def parse_date(s):
+    if not s:
+        return None
+    try:
+        d = email.utils.parsedate_to_datetime(s)
+    except Exception:
+        try:
+            d = dt.datetime.fromisoformat(s.strip().replace('Z', '+00:00'))
+        except Exception:
+            return None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=MSK)
+    return d.astimezone(MSK)
+
+
+def local(tag):
+    return tag.rsplit('}', 1)[-1]
+
+
+# ---------- отбор по ключевым словам ----------
+def score(title, text):
+    t, x = title.lower(), (title + ' ' + text).lower()
+    if any(re.search(p, x) for p in CFG['exclude']):
+        return 0
+    sc = 0
+    for p, w in CFG['hr_keywords'].items():
+        if re.search(p, t):
+            sc += 2 * w
+        elif re.search(p, x):
+            sc += w
+    if sc and re.search(r'москв', x):
+        sc += 1
+    return sc
+
+
+def categorize(title, text):
+    x = (title + ' ' + text).lower()
+    hits = []
+    for cat, pats in CFG['categories'].items():
+        n = sum(1 for p in pats if re.search(p, x))
+        if n:
+            hits.append((n, cat))
+    hits.sort(key=lambda h: -h[0])
+    cats = [c for _, c in hits[:2]]
+    return cats or ['Рынок труда и подбор']
+
+
+def tags_for(title, text):
+    x = (title + ' ' + text).lower()
+    t = ['ru']
+    if any(re.search(p, x) for p in CFG['categories']['ИИ и технологии']):
+        t.append('ai')
+    return t
+
+
+# ---------- источники ----------
+def read_rss(src):
+    xml = fetch(src['url'])
+    root = ET.fromstring(xml.encode('utf-8', 'replace'))
+    out = []
+    for it in root.iter():
+        if local(it.tag) not in ('item', 'entry'):
+            continue
+        f = {}
+        img = None
+        for ch in it:
+            n = local(ch.tag)
+            if n == 'link':
+                f['link'] = ch.attrib.get('href') or (ch.text or '').strip()
+            elif n in ('title', 'description', 'summary', 'pubDate', 'published', 'updated', 'date', 'encoded', 'content') and ch.text:
+                f.setdefault(n, ch.text)
+            elif n == 'enclosure' and 'image' in ch.attrib.get('type', 'image'):
+                img = img or ch.attrib.get('url')
+            elif n in ('content', 'thumbnail') and ch.attrib.get('url') and ch.attrib.get('medium', 'image') == 'image':
+                img = img or ch.attrib.get('url')
+        title = clean(f.get('title', ''))
+        link = (f.get('link') or '').strip()
+        if not title or not link:
+            continue
+        body = f.get('encoded') or f.get('content') or f.get('description') or f.get('summary') or ''
+        if not img:
+            m = re.search(r'<img[^>]+src=["\']([^"\']+)', body)
+            img = m.group(1) if m else None
+        d = parse_date(f.get('pubDate') or f.get('published') or f.get('updated') or f.get('date'))
+        out.append({'title': title, 'url': link, 'text': clean(body), 'date': d.isoformat() if d else None,
+                    'image': img, 'source': src['name']})
+    return out
+
+
+def read_telegram(channel, pages=1):
+    out, before = [], None
+    for _ in range(pages):
+        page = fetch(f'https://t.me/s/{channel}' + (f'?before={before}' if before else ''))
+        blocks = re.split(r'(?=<div class="tgme_widget_message_wrap)', page)
+        ids = []
+        for b in blocks:
+            m = re.search(r'data-post="%s/(\d+)"' % re.escape(channel), b)
+            if not m:
+                continue
+            pid = int(m.group(1)); ids.append(pid)
+            tm = re.search(r'<div class="tgme_widget_message_text[^>]*>(.*?)</div>', b, re.S)
+            text = clean(tm.group(1)) if tm else ''
+            if len(text) < 40:
+                continue
+            dm = re.search(r'<time[^>]+datetime="([^"]+)"', b)
+            im = re.search(r"tgme_widget_message_photo_wrap[^>]+background-image:url\('([^']+)'\)", b) or \
+                re.search(r"tgme_widget_message_video_thumb[^>]+background-image:url\('([^']+)'\)", b)
+            d = parse_date(dm.group(1)) if dm else None
+            out.append({'title': text.split('\n')[0][:160], 'url': f'https://t.me/{channel}/{pid}', 'text': text,
+                        'date': d.isoformat() if d else None, 'image': im.group(1) if im else None,
+                        'source': 'Telegram: ' + channel, 'telegram_id': pid})
+        if not ids:
+            break
+        before = min(ids)
+    return out
+
+
+def month_of(item):
+    return item['date'][:7] if item.get('date') else None
+
+
+def load_pool(month):
+    p = os.path.join(POOL, month + '.json')
+    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {'news': {}, 'company': {}}
+
+
+def save_json(p, obj):
+    os.makedirs(os.path.dirname(p), exist_ok=True)
+    with open(p, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+        f.write('\n')
+
+
+def collect(dry=False):
+    pools, stats = {}, []
+    def add(kind, it):
+        m = month_of(it)
+        if not m:
+            return
+        pool = pools.setdefault(m, load_pool(m))
+        key = hashlib.sha1(it['url'].encode()).hexdigest()[:12]
+        if key not in pool[kind]:
+            it['found'] = dt.datetime.now(MSK).isoformat(timespec='seconds')
+            pool[kind][key] = it
+            return True
+    for src in CFG['rss']:
+        try:
+            items = read_rss(src)
+        except Exception as e:
+            stats.append(f"FAIL {src['name']}: {type(e).__name__}: {e}"); continue
+        kept = 0
+        for it in items:
+            it['score'] = score(it['title'], it['text'])
+            if it['score'] >= CFG['min_score'] and add('news', it):
+                kept += 1
+        stats.append(f"ok   {src['name']}: {len(items)} items, {kept} new HR")
+    co = CFG['company']
+    try:
+        posts = read_telegram(co['telegram'], pages=co.get('pages', 2))
+        kept = 0
+        for it in posts:
+            x = it['text'].lower()
+            it['score'] = sum(1 for p in co['keywords'] if re.search(p, x))
+            if it['score'] and add('company', it):
+                kept += 1
+        stats.append(f"ok   Telegram {co['telegram']}: {len(posts)} posts, {kept} new relevant")
+    except Exception as e:
+        stats.append(f"FAIL Telegram {co['telegram']}: {type(e).__name__}: {e}")
+    for s in stats:
+        log(s)
+    if dry:
+        for m, pool in pools.items():
+            log(f'--- {m}: {len(pool["news"])} news, {len(pool["company"])} company')
+            for it in sorted(pool['news'].values(), key=lambda i: -i['score'])[:15]:
+                log(f"  [{it['score']}] {it['source']}: {it['title'][:110]}")
+            for it in list(pool['company'].values())[:8]:
+                log(f"  [RR {it['score']}] {it['title'][:110]}")
+        return
+    for m, pool in pools.items():
+        save_json(os.path.join(POOL, m + '.json'), pool)
+
+
+# ---------- сборка выпуска ----------
+def words(s):
+    return {w for w in re.findall(r'[а-яёa-z0-9]{4,}', s.lower())}
+
+
+def og_image(url):
+    try:
+        page = fetch(url, timeout=15)
+    except Exception:
+        return None
+    m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\'][^>]+content=["\']([^"\']+)', page) or \
+        re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:og:image|twitter:image)["\']', page)
+    return html.unescape(m.group(1)) if m else None
+
+
+def store_image(url, month, key):
+    """Скачивает фото в images/YYYY-MM/, чтобы ссылки не протухали (особенно Telegram)."""
+    if not url:
+        return None
+    if url.startswith('//'):
+        url = 'https:' + url
+    try:
+        data, ctype = fetch(url, binary=True, timeout=20)
+    except Exception:
+        return url
+    ext = {'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif'}.get(ctype.split(';')[0], '.jpg')
+    if not ctype.startswith('image/') or len(data) > 3_000_000 or len(data) < 2000:
+        return None
+    rel = f'images/{month}/{key}{ext}'
+    os.makedirs(os.path.join(IMG, month), exist_ok=True)
+    open(os.path.join(ROOT, rel), 'wb').write(data)
+    return rel
+
+
+def human_date(iso):
+    d = dt.datetime.fromisoformat(iso)
+    return f'{d.day} {MONTHS_GEN[d.month - 1]} {d.year}'
+
+
+def card(it, month, key, with_geo=True):
+    cats = categorize(it['title'], it['text'])
+    x = (it['title'] + ' ' + it['text']).lower()
+    img = it.get('image') or (None if it['url'].startswith('https://t.me/') else og_image(it['url']))
+    c = {
+        'title': it['title'],
+        'area': ', '.join(cats),
+        'date': human_date(it['date']),
+        'sources': [{'title': s, 'url': u} for s, u in it.get('all_sources', [(it['source'], it['url'])])],
+        'fact': first_paragraph(it['text']) or it['title'],
+        'digest': first_sentence(it['text']) if len(it['text']) > 60 else '',
+        'cats': cats,
+    }
+    if with_geo:
+        c['geo'] = 'Россия, Москва' if 'москв' in x else 'Россия'
+        c['tags'] = tags_for(it['title'], it['text'])
+        c['section'] = cats[0]
+    im = store_image(img, month, key)
+    if im:
+        c['image'] = im
+    return c
+
+
+def build(month=None, force=False):
+    if not month:
+        today = dt.datetime.now(MSK).date().replace(day=1)
+        month = (today - dt.timedelta(days=1)).strftime('%Y-%m')
+    idx_p = os.path.join(DATA, 'index.json')
+    idx = json.load(open(idx_p, encoding='utf-8'))
+    if month in idx['issues'] and not force:
+        log(f'{month} уже опубликован, пропускаю'); return
+    pool = load_pool(month)
+    news = [n for n in pool['news'].values() if month_of(n) == month]
+    news.sort(key=lambda n: (-n['score'], n['date']))
+    picked = []
+    for n in news:
+        w = words(n['title'])
+        dup = next((p for p in picked if len(w & words(p['title'])) / max(1, len(w | words(p['title']))) > 0.45), None)
+        if dup:
+            dup.setdefault('all_sources', [(dup['source'], dup['url'])]).append((n['source'], n['url']))
+            continue
+        picked.append(dict(n))
+    # не больше 3 новостей одной темы, итого до max_signals
+    final, per_cat = [], {}
+    for n in picked:
+        c = categorize(n['title'], n['text'])[0]
+        if per_cat.get(c, 0) >= 3:
+            continue
+        per_cat[c] = per_cat.get(c, 0) + 1
+        final.append(n)
+        if len(final) >= CFG['max_signals']:
+            break
+    if len(final) < CFG['min_signals']:
+        log(f'Недостаточно новостей за {month}: {len(final)} < {CFG["min_signals"]}, выпуск не публикуется')
+        sys.exit(2)
+    summary = [n['title'] for n in final[:3]]
+    final.sort(key=lambda n: (categorize(n['title'], n['text'])[0], n['date']))
+    signals = [card(n, month, f's{i + 1}') for i, n in enumerate(final)]
+    y, m = map(int, month.split('-'))
+    issue = {
+        'id': month, 'month': f'{MONTHS_NOM[m - 1]} {y}',
+        'published': dt.datetime.now(MSK).date().isoformat(),
+        'auto': True,
+        'summary': summary,
+        'signals': signals, 'vacancies': [],
+    }
+    co_cfg = CFG['company']
+    cos = sorted((c for c in pool['company'].values() if month_of(c) == month), key=lambda c: (-c['score'], c['date']))[:co_cfg['max_items']]
+    if cos:
+        cos.sort(key=lambda c: c['date'])
+        issue['company'] = {'title': co_cfg['title'], 'about': co_cfg['about'],
+                            'channel': 'https://t.me/' + co_cfg['telegram'], 'site': co_cfg['site'],
+                            'items': [card(c, month, f'c{i + 1}', with_geo=False) for i, c in enumerate(cos)]}
+    save_json(os.path.join(DATA, month + '.json'), issue)
+    if month not in idx['issues']:
+        idx['issues'].append(month); idx['issues'].sort()
+        save_json(idx_p, idx)
+    log(f'Выпуск {month}: {len(signals)} новостей, {len(cos)} в блоке компании')
+
+
+if __name__ == '__main__':
+    ap = argparse.ArgumentParser()
+    ap.add_argument('cmd', choices=['collect', 'build'])
+    ap.add_argument('--dry-run', action='store_true')
+    ap.add_argument('--month')
+    ap.add_argument('--force', action='store_true')
+    a = ap.parse_args()
+    collect(a.dry_run) if a.cmd == 'collect' else build(a.month, a.force)
