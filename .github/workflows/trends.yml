@@ -1,0 +1,55 @@
+name: Тренды HR
+
+on:
+  schedule:
+    - cron: '17 4 * * *'    # каждый день 07:17 МСК: сбор новостей в data/pool
+    - cron: '44 6 3 * *'    # 3-го числа 09:44 МСК: выпуск за прошлый месяц
+  workflow_dispatch:
+    inputs:
+      task:
+        description: 'collect или build'
+        default: collect
+      month:
+        description: 'Месяц для build (YYYY-MM), по умолчанию прошлый'
+        required: false
+  pull_request:
+    paths: ['scripts/**', '.github/workflows/trends.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trends
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Проверка источников (PR, без коммита)
+        if: github.event_name == 'pull_request'
+        run: python scripts/trends.py collect --dry-run
+
+      - name: Сбор новостей
+        if: github.event_name != 'pull_request'
+        run: python scripts/trends.py collect
+
+      - name: Сборка выпуска
+        if: (github.event_name == 'schedule' && github.event.schedule == '44 6 3 * *') || (github.event_name == 'workflow_dispatch' && inputs.task == 'build')
+        run: python scripts/trends.py build ${{ inputs.month && format('--month {0}', inputs.month) || '' }}
+
+      - name: Коммит в main
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "trends-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data images
+          if git diff --cached --quiet; then echo "Нет изменений"; exit 0; fi
+          git commit -m "Тренды HR: автоматическое обновление $(date -u +%F)"
+          git push
