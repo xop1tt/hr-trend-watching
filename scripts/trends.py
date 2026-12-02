@@ -56,11 +56,24 @@ def first_paragraph(s, limit=700):
     return para
 
 
+# Длина текстов карточки, чтобы блоки на сайте стояли вровень (решение Макса 2026-12-02)
+LIMITS = {'title': 70, 'digest': 120, 'summary': 120}
+
+
+def trim(s, limit):
+    """Обрезает по границе слова и ставит многоточие, если текст длиннее лимита."""
+    s = (s or '').strip()
+    if len(s) <= limit:
+        return s
+    cut = s[:limit - 1].rsplit(' ', 1)[0].rstrip(' ,;:—-–')
+    return cut + '…'
+
+
 def first_sentence(s, limit=260):
     s = first_paragraph(s, 2000)
     m = re.match(r'(.{30,}?[.!?…])(\s|$)', s)
     out = m.group(1) if m else s
-    return out if len(out) <= limit else out[:limit].rsplit(' ', 1)[0] + '…'
+    return out if len(out) <= limit else out[:limit - 1].rsplit(' ', 1)[0] + '…'
 
 
 def parse_date(s):
@@ -315,12 +328,12 @@ def card(it, month, key, with_geo=True):
     x = (it['title'] + ' ' + it['text']).lower()
     img = it.get('image') or (None if it['url'].startswith('https://t.me/') else og_image(it['url']))
     c = {
-        'title': it['title'],
+        'title': trim(it['title'], LIMITS['title']),
         'area': ', '.join(cats),
         'date': human_date(it['date']),
         'sources': [{'title': s, 'url': u} for s, u in it.get('all_sources', [(it['source'], it['url'])])],
         'fact': first_paragraph(it['text']) or it['title'],
-        'digest': first_sentence(it['text']) if len(it['text']) > 60 else '',
+        'digest': first_sentence(it['text'], LIMITS['digest']) if len(it['text']) > 60 else '',
         'cats': cats,
     }
     if with_geo:
@@ -365,7 +378,7 @@ def build(month=None, force=False):
     if len(final) < CFG['min_signals']:
         log(f'Недостаточно новостей за {month}: {len(final)} < {CFG["min_signals"]}, выпуск не публикуется')
         sys.exit(2)
-    summary = [n['title'] for n in final[:3]]
+    summary = [trim(n['title'], LIMITS['summary']) for n in final[:3]]
     final.sort(key=lambda n: (categorize(n['title'], n['text'])[0], n['date']))
     signals = [card(n, month, f's{i + 1}') for i, n in enumerate(final)]
     y, m = map(int, month.split('-'))
