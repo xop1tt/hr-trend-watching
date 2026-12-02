@@ -3,8 +3,8 @@
 <title>Тренды HR</title>
 <meta name="robots" content="noindex">
 <style>
-:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5fd0;--cbg:#eef3fd;--cbd:#c9d8f7;--chip:#efeee9;--dbg:#fbf6e6;--dbd:#eedfae}
-@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mut:#a09f98;--line:#33322f;--acc:#8fb0ff;--cbg:#1d2638;--cbd:#2e3d5c;--chip:#2a2a27;--dbg:#2b271a;--dbd:#4a4128}}
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5fd0;--cbg:#eef3fd;--cbd:#c9d8f7;--chip:#efeee9;--dbg:#fbf6e6;--dbd:#eedfae;--abg:#f4effc;--abd:#d9cbf2}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mut:#a09f98;--line:#33322f;--acc:#8fb0ff;--cbg:#1d2638;--cbd:#2e3d5c;--chip:#2a2a27;--dbg:#2b271a;--dbd:#4a4128;--abg:#271f36;--abd:#45365f}}
 *{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
 header h1{font-size:28px;margin:0 0 6px}header p{color:var(--mut);margin:0 0 16px}
@@ -38,6 +38,7 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .ph{position:absolute;inset:0;z-index:0}.ph .tone{position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);object-fit:cover;filter:blur(60px) saturate(.7)}
 .ph .pic{position:absolute;left:0;top:0;width:46%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,#000 35%,transparent 100%);mask-image:linear-gradient(to right,#000 35%,transparent 100%)}
 .ph:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent 0%,color-mix(in srgb,var(--card) 45%,transparent) 26%,color-mix(in srgb,var(--card) 74%,transparent) 48%,color-mix(in srgb,var(--card) 74%,transparent) 100%)}}
+.com.ad{background:var(--abg);border-color:var(--abd)}
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>Тренды HR</h1></header>
@@ -59,7 +60,7 @@ const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
 const im=x.image?`<div class="ph" aria-hidden="true"><img class="tone" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><img class="pic" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const a=this.closest('.sig');a.classList.remove('has-img');this.parentNode.remove()"></div>`:'';
 return `<article class="sig${im?' has-img':''}">${im}<h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
-<p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
+<p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>${x.comment_ad?`<div class="com ad"><span class="lbl">📣 Для рекламной индустрии.</span> ${esc(x.comment_ad)}</div>`:''}
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
 function render(){const d=cur;let t=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;let h='';
 const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
