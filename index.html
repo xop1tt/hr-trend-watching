@@ -5,12 +5,15 @@
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5fd0;--cbg:#eef3fd;--cbd:#c9d8f7;--chip:#efeee9;--dbg:#fbf6e6;--dbd:#eedfae}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mut:#a09f98;--line:#33322f;--acc:#8fb0ff;--cbg:#1d2638;--cbd:#2e3d5c;--chip:#2a2a27;--dbg:#2b271a;--dbd:#4a4128}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
 header h1{font-size:28px;margin:0 0 6px}header p{color:var(--mut);margin:0 0 16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
 select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 #filters{display:flex;gap:8px;flex:1 1 220px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#filters::-webkit-scrollbar{display:none}#filters button{flex:none;white-space:nowrap}
+.bar,.bar select,.bar button{transition:padding .2s ease,font-size .2s ease,margin .2s ease}
+.bar.mini{padding:5px 0;gap:6px;flex-wrap:nowrap}.bar.mini select{flex:none}.bar.mini #filters{flex-basis:0}.bar.mini select,.bar.mini button{font-size:12px;padding:3px 9px}.bar.mini #filters{gap:6px}
+@media (prefers-reduced-motion:reduce){.bar,.bar select,.bar button{transition:none}}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 .legend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--mut)}
 h2.month{font-size:24px;margin:28px 0 4px}.pub{color:var(--mut);font-size:14px;margin:0 0 16px}
@@ -58,4 +61,9 @@ const sel=document.getElementById('issue');sel.innerHTML=ids.map((id,i)=>`<optio
 document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join(' ');
 document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
 load(ids[0])})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
+(()=>{const bar=document.querySelector('.bar');let last=scrollY,tick=false,lock=0;
+addEventListener('scroll',()=>{if(tick)return;if(Date.now()<lock){last=scrollY;return}tick=true;requestAnimationFrame(()=>{const y=scrollY,d=y-last;
+const was=bar.classList.contains('mini'),want=y<120?false:d>6?true:d<-6?false:was;
+if(want!==was){bar.classList.toggle('mini',want);lock=Date.now()+350}
+if(Math.abs(d)>6||y<120)last=y;tick=false})},{passive:true})})();
 </script></body></html>
