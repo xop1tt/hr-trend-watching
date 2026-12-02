@@ -2,7 +2,7 @@
 
 Static site with the monthly HR trend watching digest, deployed on Netlify.
 
-- `index.html` renders the issues; newest issue on top, archive in the dropdown.
+- `index.html` renders the issues; opens the newest issue; older issues via the «Календарь публикаций» and «Ранние публикации ›» buttons at the bottom.
 - `data/index.json` lists issue ids (`YYYY-MM`).
 - `data/YYYY-MM.json` holds one issue: `summary`, `signals[]` (title, section, area, geo, date, sources[], fact, comment, digest, tags), and an optional `company` block (title, about, channel, site, items[]) shown at the end of the issue as a separate category. `digest` is a one-sentence plain-language gist shown in a ✨ bubble right under the title of each card. International practices and the vacancies block were removed at the user's request (2026-12-01): only Russian-market signals.
 
