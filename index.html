@@ -5,13 +5,17 @@
 <style>
 :root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mut:#6b6b66;--line:#e4e3de;--acc:#2f5fd0;--cbg:#eef3fd;--cbd:#c9d8f7;--chip:#efeee9;--dbg:#fbf6e6;--dbd:#eedfae}
 @media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1d;--ink:#ecebe6;--mut:#a09f98;--line:#33322f;--acc:#8fb0ff;--cbg:#1d2638;--cbd:#2e3d5c;--chip:#2a2a27;--dbg:#2b271a;--dbd:#4a4128}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}html,body{overflow-anchor:none}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .wrap{max-width:880px;margin:0 auto;padding:32px 16px 64px}
 header h1{font-size:28px;margin:0 0 6px}header p{color:var(--mut);margin:0 0 16px}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:20px 0;position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2;border-bottom:1px solid var(--line)}
 select,button{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+#filters{display:flex;gap:8px;flex:1 1 220px;min-width:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}#filters::-webkit-scrollbar{display:none}#filters button{flex:none;white-space:nowrap}
+.bar,.bar select,.bar button{transition:padding .2s ease,font-size .2s ease,margin .2s ease}
+.bar.mini{padding:5px 0;gap:6px;flex-wrap:nowrap}.bar.mini select{flex:none}.bar.mini #filters{flex-basis:0}.bar.mini select,.bar.mini button{font-size:12px;padding:3px 9px}.bar.mini #filters{gap:6px}
+@media (prefers-reduced-motion:reduce){.bar,.bar select,.bar button{transition:none}}
 button.on{background:var(--acc);border-color:var(--acc);color:#fff}
-.legend{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14px;color:var(--mut)}
+
 h2.month{font-size:24px;margin:28px 0 4px}.pub{color:var(--mut);font-size:14px;margin:0 0 16px}
 .sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 18px}.sum li{margin:4px 0}
 h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:32px 0 10px}
@@ -23,34 +27,63 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .digest{position:relative;margin:14px 0 12px;padding:10px 14px 10px 40px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:15px}
 .digest:before{content:"✨";position:absolute;left:13px;top:9px}
 .digest:after{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:var(--dbg);border-left:1px solid var(--dbd);border-top:1px solid var(--dbd);transform:rotate(45deg)}
+.co{margin:40px 0 0;padding:18px 18px 6px;border:1px solid var(--line);border-radius:16px;background:var(--chip)}.co h3{margin:0 0 4px;font-size:20px}.co p.about{margin:0 0 8px;color:var(--mut);font-size:14px}.co .sig{margin:12px 0}
 .src{font-size:13px;color:var(--mut)}.src a{color:var(--acc);word-break:break-word}
+.nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;margin:40px 0 0}.nav button{font-size:14px;padding:8px 12px;flex:1 1 auto;white-space:nowrap}.nav button:disabled{opacity:.45;cursor:default}
+.cal{margin:12px 0 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}.cal h5{margin:6px 0 8px;font-size:14px;color:var(--mut)}.cal div{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.sig{position:relative;overflow:hidden}.ph{pointer-events:none}.ph img{display:block}
+@media (max-width:719px){.ph{margin:-18px -20px 14px;height:132px;background:var(--chip)}.ph .tone{display:none}.ph .pic{width:100%;height:100%;object-fit:cover}}
+@media (min-width:720px){.has-img{padding-left:calc(30% + 12px)}.has-img>:not(.ph){position:relative;z-index:1}
+.ph{position:absolute;inset:0;z-index:0}.ph .tone{position:absolute;inset:-80px;width:calc(100% + 160px);height:calc(100% + 160px);object-fit:cover;filter:blur(60px) saturate(.7)}
+.ph .pic{position:absolute;left:0;top:0;width:46%;height:100%;object-fit:cover;-webkit-mask-image:linear-gradient(to right,#000 35%,transparent 100%);mask-image:linear-gradient(to right,#000 35%,transparent 100%)}
+.ph:after{content:"";position:absolute;inset:0;background:linear-gradient(to right,transparent 0%,color-mix(in srgb,var(--card) 45%,transparent) 26%,color-mix(in srgb,var(--card) 74%,transparent) 48%,color-mix(in srgb,var(--card) 74%,transparent) 100%)}}
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
-<header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p>
-<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Жёлтый пузырёк ✨ под заголовком пересказывает суть сигнала одной фразой. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ.</div></header>
-<div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
+<header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p></header>
+<div id="barTop"></div><div class="bar"><span id="filters"></span></div>
 <main id="out">Загрузка…</main>
+<nav class="nav" aria-label="Выпуски"><button id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button id="prevBtn">Ранние публикации ›</button></nav>
+<div id="cal" class="cal" hidden></div>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
 <script>
-const F=[['all','Все'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
+const F=[['all','Все'],['rore','🗣️ Родная Речь'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
 let cur=null,flt='all';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
+const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 function card(x,n){const t=(x.tags||[]).map(k=>em[k]).join('');
-return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
+const im=x.image?`<div class="ph" aria-hidden="true"><img class="tone" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer"><img class="pic" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const a=this.closest('.sig');a.classList.remove('has-img');this.parentNode.remove()"></div>`:'';
+return `<article class="sig${im?' has-img':''}">${im}<h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.digest?`<div class="digest" aria-label="Коротко">${esc(x.digest)}</div>`:''}<div class="meta">${x.area?`<span>${esc(x.area)}</span>`:''}<span>${esc(x.geo)}</span><span>${esc(x.date)}</span></div>
 <p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
-function render(){const d=cur;let h=`<h2 class="month">Выпуск: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
+function render(){const d=cur;let h=`<h2 class="month">${curId===IDS[0]?'Свежий выпуск':'Архив'}: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
+const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
 if(flt==='all'&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
 let sec='';d.signals.forEach((x,i)=>{x._n=i+1});
 const sig=d.signals.filter(x=>flt==='all'||(x.tags||[]).includes(flt));
-sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
+if(flt!=='rore')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
+if(co&&(flt==='all'||flt==='rore'))h+=`<section class="co" id="rore"><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>${co.items.map(x=>card(x,0)).join('')}</section>`;
+else if(flt==='rore')h+=`<p class="pub">В этом выпуске нет блока «ГК Родная Речь».</p>`;
 document.getElementById('out').innerHTML=h}
-async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();render()}
+let IDS=[],curId=null;
+async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();curId=id;render();navState()}
+async function go(id,first){await load(id);document.getElementById('cal').hidden=true;document.getElementById('calBtn').setAttribute('aria-expanded','false');if(!first)scrollTo({top:0})}
+function navState(){const i=IDS.indexOf(curId),pb=document.getElementById('prevBtn');pb.disabled=!(i>=0&&i<IDS.length-1);pb.title=pb.disabled?'Более ранних выпусков пока нет':'Открыть выпуск: '+mname(IDS[i+1])}
+function drawCal(){const by={};IDS.forEach(id=>{(by[id.slice(0,4)]=by[id.slice(0,4)]||[]).push(id)});
+document.getElementById('cal').innerHTML=Object.keys(by).sort().reverse().map(y=>`<h5>${y}</h5><div>${by[y].map(id=>`<button data-id="${id}" class="${id===curId?'on':''}">${MN[+id.slice(5)-1]}${id===IDS[0]?' · свежий':''}</button>`).join('')}</div>`).join('');
+document.querySelectorAll('#cal button').forEach(b=>b.onclick=()=>go(b.dataset.id))}
 (async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
-const sel=document.getElementById('issue');sel.innerHTML=ids.map((id,i)=>`<option value="${id}">${i?'Архив: ':'Свежий выпуск: '}${id}</option>`).join('');sel.onchange=()=>load(sel.value);
+IDS=ids;const cal=document.getElementById('cal'),cb=document.getElementById('calBtn');
+cb.onclick=()=>{cal.hidden=!cal.hidden;cb.setAttribute('aria-expanded',String(!cal.hidden));if(!cal.hidden)drawCal()};
+document.getElementById('prevBtn').onclick=()=>{const i=IDS.indexOf(curId);if(i>=0&&i<IDS.length-1)go(IDS[i+1])};
 document.getElementById('filters').innerHTML=F.map(([k,l])=>`<button data-k="${k}" class="${k==='all'?'on':''}">${l}</button>`).join(' ');
 document.querySelectorAll('#filters button').forEach(b=>b.onclick=()=>{flt=b.dataset.k;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('on',x===b));render()});
-load(ids[0])})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
+go(ids[0],true)})().catch(e=>{document.getElementById('out').textContent='Не удалось загрузить выпуск.'});
+(()=>{const bar=document.querySelector('.bar');let last=scrollY,tick=false,lock=0;
+addEventListener('scroll',()=>{if(tick)return;if(Date.now()<lock){last=scrollY;return}tick=true;requestAnimationFrame(()=>{const y=scrollY,d=y-last;
+const was=bar.classList.contains('mini'),stuck=document.getElementById('barTop').getBoundingClientRect().top<-20,want=!stuck?false:d>6?true:d<-6?false:was;
+if(want!==was){bar.classList.toggle('mini',want);lock=Date.now()+350}
+if(Math.abs(d)>6||!stuck)last=y;tick=false})},{passive:true})})();
 </script></body></html>
