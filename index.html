@@ -23,17 +23,18 @@ h3.sec{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--
 .digest{position:relative;margin:14px 0 12px;padding:10px 14px 10px 40px;background:var(--dbg);border:1px solid var(--dbd);border-radius:14px;font-size:15px}
 .digest:before{content:"✨";position:absolute;left:13px;top:9px}
 .digest:after{content:"";position:absolute;left:22px;top:-7px;width:12px;height:12px;background:var(--dbg);border-left:1px solid var(--dbd);border-top:1px solid var(--dbd);transform:rotate(45deg)}
+.co{margin:40px 0 0;padding:18px 18px 6px;border:1px solid var(--line);border-radius:16px;background:var(--chip)}.co h3{margin:0 0 4px;font-size:20px}.co p.about{margin:0 0 8px;color:var(--mut);font-size:14px}.co .sig{margin:12px 0}
 .src{font-size:13px;color:var(--mut)}.src a{color:var(--acc);word-break:break-word}
 footer{margin-top:40px;color:var(--mut);font-size:13px}
 </style></head><body><div class="wrap">
 <header><h1>HR trend watching</h1><p>Ежемесячный обзор внешних сигналов для HR-команды. Обновляется автоматически, новый выпуск за прошлый месяц выходит до 15-го числа.</p>
-<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Жёлтый пузырёк ✨ под заголовком пересказывает суть сигнала одной фразой. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ.</div></header>
+<div class="legend"><b>Как читать.</b> У каждого сигнала указаны направление, география, дата и источник. <b>Факт</b> пересказывает то, что сообщает источник. Синий блок <b>«Комментарий»</b> содержит аналитическую оценку возможной значимости для HR. Жёлтый пузырёк ✨ под заголовком пересказывает суть сигнала одной фразой. Рекомендаций и плана действий в обзоре нет. Метки: 🇷🇺 Россия, 🤖 ИИ. Отдельный блок 🗣️ «ГК Родная Речь» в конце выпуска собирает новости холдинга о найме, команде и бренде работодателя; он не входит в число сигналов месяца.</div></header>
 <div class="bar"><select id="issue" aria-label="Выпуск"></select><span id="filters"></span></div>
 <main id="out">Загрузка…</main>
 <footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
 <script>
-const F=[['all','Все'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ']];
+const F=[['all','Все'],['ru','🇷🇺 Россия'],['ai','🤖 ИИ'],['rore','🗣️ Родная Речь']];
 let cur=null,flt='all';
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
@@ -42,10 +43,13 @@ return `<article class="sig"><h4>${n?n+'. ':''}${t} ${esc(x.title)}</h4>${x.dige
 <p class="fact"><span class="lbl">Факт.</span> ${esc(x.fact)}</p><div class="com"><span class="lbl">Комментарий.</span> ${esc(x.comment)}</div>
 <div class="src">Источники: ${(x.sources||[]).map(s=>`<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(' · ')}</div></article>`}
 function render(){const d=cur;let h=`<h2 class="month">Выпуск: ${esc(d.month)}</h2><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})} · сигналов: ${d.signals.length}</p>`;
+const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
 if(flt==='all'&&d.summary&&d.summary.length)h+=`<div class="sum"><b>Коротко о месяце</b><ul>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`;
 let sec='';d.signals.forEach((x,i)=>{x._n=i+1});
 const sig=d.signals.filter(x=>flt==='all'||(x.tags||[]).includes(flt));
-sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
+if(flt!=='rore')sig.forEach(x=>{if(x.section!==sec){sec=x.section;h+=`<h3 class="sec">${esc(sec)}</h3>`}h+=card(x,x._n)});
+if(co&&(flt==='all'||flt==='rore'))h+=`<section class="co" id="rore"><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>${co.items.map(x=>card(x,0)).join('')}</section>`;
+else if(flt==='rore')h+=`<p class="pub">В этом выпуске нет блока «ГК Родная Речь».</p>`;
 document.getElementById('out').innerHTML=h}
 async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cache'})).json();render()}
 (async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
