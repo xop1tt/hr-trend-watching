@@ -134,6 +134,7 @@ a.pill{text-decoration:none;display:inline-block}a.pill small,.topics small{opac
 .co .kick{color:var(--acc)}
 .co h3{font:400 30px/1.15 Montserrat,sans-serif;margin:10px 0 8px}.co p.about{margin:0;color:var(--mut);font-size:14px;max-width:760px}
 .co .grid3{margin-top:24px;padding-top:24px}
+.co.adl{border-top:3px solid var(--acc)}
 .empty{color:var(--mut);margin:36px 0}
 /* bottom nav */
 .nav{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;margin:56px 0 0;padding-top:24px;border-top:1px solid var(--line)}
@@ -160,7 +161,7 @@ footer{margin:40px 0 64px;color:var(--mut);font-size:12px;max-width:760px}
 <div class="wrap"><main id="out">Загрузка…</main>
 <nav class="nav" aria-label="Выпуски"><button class="pill" id="calBtn" aria-expanded="false" aria-controls="cal">📅 Календарь публикаций</button><button class="pill" id="prevBtn">Ранние публикации ›</button></nav>
 <div id="cal" class="cal" hidden></div>
-<footer>Принципы отбора: период — предыдущий календарный месяц; каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
+<footer>Принципы отбора: выпуск выходит раз в две недели (1–15 число и 16 – конец месяца); каждый сигнал подтверждён первоисточником или авторитетным изданием; дубли объединены; неподтверждённые сообщения не включаются.</footer>
 </div>
 <button class="totop" id="totop" type="button" aria-label="Наверх" title="Наверх"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V4M4.5 9.5 10 4l5.5 5.5"/></svg></button>
 <script>
@@ -170,13 +171,17 @@ const isDark=()=>root.dataset.theme?root.dataset.theme==='dark':mq.matches;
 const sync=()=>{const d=isDark();btn.setAttribute('aria-checked',String(d));btn.title=d?'Включить светлую тему':'Включить тёмную тему'};
 btn.onclick=()=>{const t=isDark()?'light':'dark';root.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}sync()};
 mq.addEventListener&&mq.addEventListener('change',sync);sync()})();
-const F=[['all','Все новости'],['rore','Родная Речь'],['ru','Россия'],['ai','ИИ']];
+const F=[['all','Все новости'],['rore','Родная Речь'],['adm','Рынок труда в рекламе'],['ru','Россия'],['ai','ИИ']];
 let cur=null,flt='all';let subs=new Set();const open=new Set();
-const inTop=x=>flt==='all'||(x._co?flt==='rore':(x.tags||[]).includes(flt));
+const topOf=(x,k)=>k==='all'||(x._co?k==='rore':x._ad?k==='adm':(x.tags||[]).includes(k));
+const inTop=x=>topOf(x,flt);
 const inSub=x=>!subs.size||(x.cats||[]).some(c=>subs.has(c));
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const MN=['Январь','Февраль','Март','Апрель','Май','Июнь','Июль','Август','Сентябрь','Октябрь','Ноябрь','Декабрь'];
-const mname=id=>{const [y,m]=id.split('-');return (MN[+m-1]||m)+' '+y};
+const HALF={1:'1–15',2:'16–'};
+const lastDay=(y,m)=>new Date(+y,+m,0).getDate();
+const half=id=>{const [y,m,h]=id.split('-');return h?(h==='1'?'1–15':'16–'+lastDay(y,m)):''};
+const mname=id=>{const [y,m,h]=id.split('-');return (h?half(id)+' · ':'')+(MN[+m-1]||m)+' '+y};
 const em={ru:'🇷🇺',intl:'🌍',ai:'🤖',mkt:'📣'};
 const pad=n=>String(n).padStart(2,'0');
 function plural(n,a,b,c){const m=n%100,l=n%10;return m>10&&m<20?c:l===1?a:l>1&&l<5?b:c}
@@ -185,7 +190,7 @@ function route(){const m=location.hash.match(/^#\/c\/([a-z]+)(?:\/(.*))?$/);if(!
 let t=[];try{t=m[2]?m[2].split(',').map(decodeURIComponent).filter(Boolean):[]}catch(e){}return {k:m[1],t}}
 const catHash=(k,t)=>'#/c/'+k+(t&&t.length?'/'+t.map(encodeURIComponent).join(','):'');
 function goHome(){if(location.hash)history.pushState(null,'',location.pathname+location.search);render();scrollTo({top:0})}
-function card(x,o){const key=(x._co?'c':'s')+x._i,isOpen=open.has(key),t=(x.tags||[]).map(k=>em[k]).join(' ');
+function card(x,o){const key=(x._co?'c':x._ad?'a':'s')+x._i,isOpen=open.has(key),t=(x.tags||[]).map(k=>em[k]).join(' ');
 const im=x.image?`<figure class="ph" aria-hidden="true"><img src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="const a=this.closest('.sig');a.classList.add('noimg');this.parentNode.remove()"></figure>`:'';
 const k=[x._n?pad(x._n):'',esc(x._co?(x.area||''):(x.section||x.area||'')),t].filter(Boolean).join(' · ');
 const meta=[x._co?'':x.area,x.geo,x.date].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join('');
@@ -196,35 +201,39 @@ return `<article class="sig${o&&o.feat?' feat':''}${x.image?'':' noimg'}"${o&&o.
 function render(){const d=cur;if(!d)return;const fresh=curId===IDS[0],r=route();
 flt=r?r.k:'all';subs=new Set(r?r.t:[]);
 const co=d.company&&d.company.items&&d.company.items.length?d.company:null;
-d.signals.forEach((x,i)=>{x._n=i+1;x._i=i});(co?co.items:[]).forEach((x,i)=>{x._co=1;x._i=i});
-const all=[...d.signals,...(co?co.items:[])];
+const ad=d.adlabor&&d.adlabor.items&&d.adlabor.items.length?d.adlabor:null;
+d.signals.forEach((x,i)=>{x._n=i+1;x._i=i});(co?co.items:[]).forEach((x,i)=>{x._co=1;x._i=i});(ad?ad.items:[]).forEach((x,i)=>{x._ad=1;x._i=i});
+const all=[...d.signals,...(ad?ad.items:[]),...(co?co.items:[])];
 document.getElementById('lnkNow').classList.toggle('on',!r&&fresh);document.getElementById('lnkCat').classList.toggle('on',!!r);
-document.getElementById('filters').innerHTML=F.map(([k,l])=>{const n=all.filter(x=>k==='all'||(x._co?k==='rore':(x.tags||[]).includes(k))).length;return `<a class="pill${r&&r.k===k?' on':''}" href="${catHash(k)}">${l}<small>${n}</small></a>`}).join('');
+document.getElementById('filters').innerHTML=F.map(([k,l])=>{const n=all.filter(x=>topOf(x,k)).length;return `<a class="pill${r&&r.k===k?' on':''}" href="${catHash(k)}">${l}<small>${n}</small></a>`}).join('');
 const intro=document.getElementById('intro'),out=document.getElementById('out');let h='';
+const adHead=()=>`<div class="kick">Отдельная категория · раз в 2 недели</div><h3>📣 ${esc(ad.title)}</h3><p class="about">${esc(ad.about)}</p>`;
 const coHead=()=>`<div class="kick">Компания</div><h3>🗣️ ${esc(co.title)}</h3><p class="about">${esc(co.about)}${co.channel?` Источники: <a href="${esc(co.channel)}" target="_blank" rel="noopener">Telegram-канал</a>`:''}${co.site?` · <a href="${esc(co.site)}" target="_blank" rel="noopener">сайт холдинга</a>`:''}.</p>`;
 if(!r){/* home page: whole issue, no filters */
 intro.className='hero';
-const sum=d.summary&&d.summary.length?`<aside class="sum"><div class="kick">Коротко о месяце</div><ol>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></aside>`:'';
+const sum=d.summary&&d.summary.length?`<aside class="sum"><div class="kick">${d.id&&d.id.split('-').length>2?'Коротко за две недели':'Коротко о месяце'}</div><ol>${d.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ol></aside>`:'';
 intro.innerHTML=`<div><div class="kick">${fresh?'Новый выпуск':'Архив'} · ${d.signals.length} ${plural(d.signals.length,'сигнал','сигнала','сигналов')}</div><h1>${esc(d.month)}</h1><p class="pub">Опубликован ${new Date(d.published).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}${d.auto?' · собран автоматически из новостных лент':''}</p></div>${sum}`;
 const sig=d.signals;
 if(sig.length){const [a,b,c,e,f,...rest]=sig;const o=(x,i,ft)=>card(x,{ord:i,feat:ft});
 h+=f?`<div class="front"><div class="col l">${o(b,1)}${o(c,2)}</div><div class="col c">${o(a,0,true)}</div><div class="col r">${o(e,3)}${o(f,4)}</div></div>`
 :`<div class="front few"><div class="col c">${o(a,0,true)}</div><div class="col r">${[b,c,e].filter(Boolean).map((x,i)=>o(x,i+1)).join('')}</div></div>`;
 if(rest.length)h+=`<div class="grid3">${rest.map(x=>card(x)).join('')}</div>`}
+if(ad)h+=`<section class="co adl" id="adlabor">${adHead()}<div class="grid3">${ad.items.map(x=>card(x)).join('')}</div></section>`;
 if(co)h+=`<section class="co" id="rore">${coHead()}<div class="grid3">${co.items.map(x=>card(x)).join('')}</div></section>`;
 }else{/* category page: one category, several topics can be selected */
 intro.className='hero catpage';
 const lab=F.find(f=>f[0]===flt)[1],pool=all.filter(inTop),cnt={};pool.forEach(x=>(x.cats||[]).forEach(c=>cnt[c]=(cnt[c]||0)+1));
 [...subs].forEach(c=>{if(!cnt[c])subs.delete(c)});
 const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]||a.localeCompare(b,'ru'));
-const sig=d.signals.filter(x=>inTop(x)&&inSub(x)),coi=co?co.items.filter(x=>inTop(x)&&inSub(x)):[],n=sig.length+coi.length;
+const sig=d.signals.filter(x=>inTop(x)&&inSub(x)),adi=ad?ad.items.filter(x=>inTop(x)&&inSub(x)):[],coi=co?co.items.filter(x=>inTop(x)&&inSub(x)):[],n=sig.length+adi.length+coi.length;
 intro.innerHTML=`<div class="kick"><a class="crumb" href="./">← Главная</a><span>${esc(d.month)}</span></div><h1>${esc(lab)}</h1><p class="pub">${n} ${plural(n,'новость','новости','новостей')}${subs.size?` по ${subs.size} ${plural(subs.size,'теме','темам','темам')} из ${pool.length}`:''}</p>
 ${cats.length?`<div class="topics" role="group" aria-label="Темы, можно выбрать несколько"><button class="pill${subs.size?'':' on'}" data-c="" aria-pressed="${!subs.size}">Все темы</button>${cats.map(c=>`<button class="pill${subs.has(c)?' on':''}" data-c="${esc(c)}" aria-pressed="${subs.has(c)}">${esc(c)}<small>${cnt[c]}</small></button>`).join('')}</div><p class="cnote">Можно выбрать несколько тем.</p>`:''}`;
 intro.querySelectorAll('.topics button').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(!c)subs.clear();else subs.has(c)?subs.delete(c):subs.add(c);
 history.replaceState(null,'',catHash(flt,[...subs]));render()});
 if(sig.length)h+=`<div class="grid3 first">${sig.map(x=>card(x)).join('')}</div>`;
+if(adi.length)h+=`<section class="co adl${flt==='adm'?' solo':''}" id="adlabor">${adHead()}<div class="grid3">${adi.map(x=>card(x)).join('')}</div></section>`;
 if(coi.length)h+=flt==='rore'?`<section class="co solo">${coHead()}<div class="grid3">${coi.map(x=>card(x)).join('')}</div></section>`:`<section class="co" id="rore">${coHead()}<div class="grid3">${coi.map(x=>card(x)).join('')}</div></section>`;
-if(!n)h+=flt==='rore'&&!co?`<p class="empty">В этом выпуске нет блока «ГК Родная Речь».</p>`:`<p class="empty">В этой категории новостей нет.</p>`;}
+if(!n)h+=flt==='rore'&&!co?`<p class="empty">В этом выпуске нет блока «ГК Родная Речь».</p>`:flt==='adm'&&!ad?`<p class="empty">В этом выпуске категории «Рынок труда в рекламной индустрии» ещё нет: она появляется в выпусках с декабря 2026.</p>`:`<p class="empty">В этой категории новостей нет.</p>`;}
 out.innerHTML=h;
 out.querySelectorAll('.more').forEach(b=>b.onclick=()=>{const k=b.dataset.key,f=document.getElementById('f-'+k),v=f.hidden;f.hidden=!v;b.setAttribute('aria-expanded',String(v));b.textContent=v?'Свернуть':'Читать полностью';v?open.add(k):open.delete(k)})}
 addEventListener('hashchange',()=>{catOpen(false);render();scrollTo({top:0})});
@@ -240,7 +249,7 @@ async function load(id){cur=await (await fetch('data/'+id+'.json',{cache:'no-cac
 async function go(id,first){await load(id);document.getElementById('cal').hidden=true;document.getElementById('calBtn').setAttribute('aria-expanded','false');if(!first)scrollTo({top:0})}
 function navState(){const i=IDS.indexOf(curId),pb=document.getElementById('prevBtn');pb.disabled=!(i>=0&&i<IDS.length-1);pb.title=pb.disabled?'Более ранних выпусков пока нет':'Открыть выпуск: '+mname(IDS[i+1])}
 function drawCal(){const by={};IDS.forEach(id=>{(by[id.slice(0,4)]=by[id.slice(0,4)]||[]).push(id)});
-document.getElementById('cal').innerHTML=Object.keys(by).sort().reverse().map(y=>`<h5>${y}</h5><div>${by[y].map(id=>`<button class="pill${id===curId?' on':''}" data-id="${id}">${MN[+id.slice(5)-1]}${id===IDS[0]?' · новый':''}</button>`).join('')}</div>`).join('');
+document.getElementById('cal').innerHTML=Object.keys(by).sort().reverse().map(y=>`<h5>${y}</h5><div>${by[y].map(id=>`<button class="pill${id===curId?' on':''}" data-id="${id}">${MN[+id.slice(5,7)-1]}${half(id)?' '+half(id):''}${id===IDS[0]?' · новый':''}</button>`).join('')}</div>`).join('');
 document.querySelectorAll('#cal button').forEach(b=>b.onclick=()=>go(b.dataset.id))}
 (async()=>{const idx=await (await fetch('data/index.json',{cache:'no-cache'})).json();const ids=[...idx.issues].sort().reverse();
 IDS=ids;const cal=document.getElementById('cal'),cb=document.getElementById('calBtn');

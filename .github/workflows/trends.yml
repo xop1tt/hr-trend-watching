@@ -3,14 +3,14 @@ name: Тренды HR
 on:
   schedule:
     - cron: '17 4 * * *'    # каждый день 07:17 МСК: сбор новостей в data/pool
-    - cron: '44 6 3 * *'    # 3-го числа 09:44 МСК: выпуск за прошлый месяц
+    - cron: '44 6 2,17 * *' # 2-го и 17-го 09:44 МСК: выпуск за прошедшие полмесяца (раз в 2 недели)
   workflow_dispatch:
     inputs:
       task:
         description: 'collect или build'
         default: collect
-      month:
-        description: 'Месяц для build (YYYY-MM), по умолчанию прошлый'
+      period:
+        description: 'Полмесяца для build: YYYY-MM-1 (1–15) или YYYY-MM-2 (16–конец), по умолчанию последние прошедшие'
         required: false
   pull_request:
     paths: ['scripts/**', '.github/workflows/trends.yml']
@@ -41,8 +41,8 @@ jobs:
         run: python scripts/trends.py collect
 
       - name: Сборка выпуска
-        if: (github.event_name == 'schedule' && github.event.schedule == '44 6 3 * *') || (github.event_name == 'workflow_dispatch' && inputs.task == 'build')
-        run: python scripts/trends.py build ${{ inputs.month && format('--month {0}', inputs.month) || '' }}
+        if: (github.event_name == 'schedule' && github.event.schedule == '44 6 2,17 * *') || (github.event_name == 'workflow_dispatch' && inputs.task == 'build')
+        run: python scripts/trends.py build ${{ inputs.period && format('--period {0}', inputs.period) || '' }}
 
       - name: Коммит в main
         if: github.event_name != 'pull_request'

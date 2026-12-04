@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Сбор и сборка выпусков «Тренды HR» без ИИ.
 
-  python scripts/trends.py collect [--dry-run]       # раз в день: RSS + Telegram -> data/pool/YYYY-MM.json
-  python scripts/trends.py build [--month YYYY-MM]    # 3-го числа: пул прошлого месяца -> data/YYYY-MM.json
+  python scripts/trends.py collect [--dry-run]        # раз в день: RSS + Telegram -> data/pool/YYYY-MM.json
+  python scripts/trends.py build [--period YYYY-MM-N]  # раз в 2 недели -> data/YYYY-MM-N.json
+
+Выпуски выходят раз в две недели (решение Макса 2026-12-04): YYYY-MM-1 — с 1 по 15 число
+(выходит 17-го), YYYY-MM-2 — с 16 до конца месяца (выходит 2-го числа следующего месяца).
 
 Только стандартная библиотека Python. Источники и ключевые слова — в scripts/sources.json.
 """
@@ -15,7 +18,7 @@ DATA = os.path.join(ROOT, 'data')
 POOL = os.path.join(DATA, 'pool')
 IMG = os.path.join(ROOT, 'images')
 CFG = json.load(open(os.path.join(ROOT, 'scripts', 'sources.json'), encoding='utf-8'))
-UA = 'Mozilla/5.0 (compatible; trends-hr-bot/1.0; +https://hr-trend.netlify.app)'
+UA = 'Mozilla/5.0 (compatible; trends-hr-bot/1.0; +https://xop1tt.github.io/hr-trend-watching/)'
 MSK = dt.timezone(dt.timedelta(hours=3))
 MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа',
               'сентября', 'октября', 'ноября', 'декабря']
@@ -108,6 +111,28 @@ def score(title, text):
             sc += w
     if sc and re.search(r'москв', x):
         sc += 1
+    return sc
+
+
+def ad_score(title, text):
+    """Рынок труда в рекламной индустрии: нужна и отрасль, и тема труда."""
+    al = CFG.get('adlabor')
+    if not al:
+        return 0
+    x = (title + ' ' + text).lower()
+    if any(re.search(p, x) for p in CFG['exclude']):
+        return 0
+    if not any(re.search(p, x) for p in al['industry']):
+        return 0
+    t = title.lower()
+    sc = 0
+    for p, w in al['labor'].items():
+        if re.search(p, t):
+            sc += 2 * w
+        elif re.search(p, x):
+            sc += w
+    if sc and any(re.search(p, t) for p in al['industry']):
+        sc += 2
     return sc
 
 
@@ -225,7 +250,10 @@ def month_of(item):
 
 def load_pool(month):
     p = os.path.join(POOL, month + '.json')
-    return json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {'news': {}, 'company': {}}
+    pool = json.load(open(p, encoding='utf-8')) if os.path.exists(p) else {}
+    for k in ('news', 'company', 'adlabor'):
+        pool.setdefault(k, {})
+    return pool
 
 
 def save_json(p, obj):
@@ -253,11 +281,15 @@ def collect(dry=False):
         except Exception as e:
             stats.append(f"FAIL {src['name']}: {type(e).__name__}: {e}"); continue
         kept = 0
+        ad = 0
         for it in items:
             it['score'] = score(it['title'], it['text'])
             if it['score'] >= CFG['min_score'] and add('news', it):
                 kept += 1
-        stats.append(f"ok   {src['name']}: {len(items)} items, {kept} new HR")
+            s_ad = ad_score(it['title'], it['text'])
+            if s_ad >= CFG.get('adlabor', {}).get('min_score', 99) and add('adlabor', dict(it, score=s_ad)):
+                ad += 1
+        stats.append(f"ok   {src['name']}: {len(items)} items, {kept} new HR, {ad} new ad-labor")
     co = CFG['company']
     try:
         posts = read_telegram(co['telegram'], pages=co.get('pages', 2))
@@ -274,9 +306,11 @@ def collect(dry=False):
         log(s)
     if dry:
         for m, pool in pools.items():
-            log(f'--- {m}: {len(pool["news"])} news, {len(pool["company"])} company')
+            log(f'--- {m}: {len(pool["news"])} news, {len(pool["adlabor"])} ad-labor, {len(pool["company"])} company')
             for it in sorted(pool['news'].values(), key=lambda i: -i['score'])[:15]:
                 log(f"  [{it['score']}] {it['source']}: {it['title'][:110]}")
+            for it in sorted(pool['adlabor'].values(), key=lambda i: -i['score'])[:10]:
+                log(f"  [AD {it['score']}] {it['source']}: {it['title'][:110]}")
             for it in list(pool['company'].values())[:8]:
                 log(f"  [RR {it['score']}] {it['title'][:110]}")
         return
@@ -346,25 +380,58 @@ def card(it, month, key, with_geo=True):
     return c
 
 
-def build(month=None, force=False):
-    if not month:
-        today = dt.datetime.now(MSK).date().replace(day=1)
-        month = (today - dt.timedelta(days=1)).strftime('%Y-%m')
-    idx_p = os.path.join(DATA, 'index.json')
-    idx = json.load(open(idx_p, encoding='utf-8'))
-    if month in idx['issues'] and not force:
-        log(f'{month} уже опубликован, пропускаю'); return
-    pool = load_pool(month)
-    news = [n for n in pool['news'].values() if month_of(n) == month]
-    news.sort(key=lambda n: (-n['score'], n['date']))
+def default_period(today=None):
+    """17-го и позже — первая половина текущего месяца, иначе — вторая половина прошлого."""
+    today = today or dt.datetime.now(MSK).date()
+    if today.day >= 16:
+        return today.strftime('%Y-%m') + '-1'
+    prev = today.replace(day=1) - dt.timedelta(days=1)
+    return prev.strftime('%Y-%m') + '-2'
+
+
+def period_info(pid):
+    """'2026-12-1' -> месяц, первый и последний день, подпись. 'YYYY-MM' — весь месяц (старые выпуски)."""
+    parts = pid.split('-')
+    y, m = int(parts[0]), int(parts[1])
+    last = ((dt.date(y, m, 28) + dt.timedelta(days=4)).replace(day=1) - dt.timedelta(days=1)).day
+    half = parts[2] if len(parts) > 2 else None
+    lo, hi = {'1': (1, 15), '2': (16, last)}.get(half, (1, last))
+    label = f'{MONTHS_NOM[m - 1]} {y}' if not half else f'{lo}–{hi} {MONTHS_GEN[m - 1]} {y}'
+    return f'{y:04d}-{m:02d}', dt.date(y, m, lo), dt.date(y, m, hi), label
+
+
+def in_period(item, start, end):
+    if not item.get('date'):
+        return False
+    d = dt.datetime.fromisoformat(item['date']).astimezone(MSK).date()
+    return start <= d <= end
+
+
+def dedupe(items):
     picked = []
-    for n in news:
+    for n in items:
         w = words(n['title'])
         dup = next((p for p in picked if len(w & words(p['title'])) / max(1, len(w | words(p['title']))) > 0.45), None)
         if dup:
             dup.setdefault('all_sources', [(dup['source'], dup['url'])]).append((n['source'], n['url']))
             continue
         picked.append(dict(n))
+    return picked
+
+
+def build(period=None, force=False):
+    period = period or default_period()
+    month, start, end, label = period_info(period)
+    idx_p = os.path.join(DATA, 'index.json')
+    idx = json.load(open(idx_p, encoding='utf-8'))
+    if period in idx['issues'] and not force:
+        log(f'{period} уже опубликован, пропускаю'); return
+    if month in idx['issues'] and period != month and not force:
+        log(f'{month} уже вышел месячным выпуском, пропускаю {period}'); return
+    pool = load_pool(month)
+    news = [n for n in pool['news'].values() if in_period(n, start, end)]
+    news.sort(key=lambda n: (-n['score'], n['date']))
+    picked = dedupe(news)
     # не больше 3 новостей одной темы, итого до max_signals
     final, per_cat = [], {}
     for n in picked:
@@ -376,38 +443,51 @@ def build(month=None, force=False):
         if len(final) >= CFG['max_signals']:
             break
     if len(final) < CFG['min_signals']:
-        log(f'Недостаточно новостей за {month}: {len(final)} < {CFG["min_signals"]}, выпуск не публикуется')
+        log(f'Недостаточно новостей за {period}: {len(final)} < {CFG["min_signals"]}, выпуск не публикуется')
         sys.exit(2)
     summary = [trim(n['title'], LIMITS['summary']) for n in final[:3]]
     final.sort(key=lambda n: (categorize(n['title'], n['text'])[0], n['date']))
-    signals = [card(n, month, f's{i + 1}') for i, n in enumerate(final)]
-    y, m = map(int, month.split('-'))
+    signals = [card(n, period, f's{i + 1}') for i, n in enumerate(final)]
     issue = {
-        'id': month, 'month': f'{MONTHS_NOM[m - 1]} {y}',
+        'id': period, 'month': label,
+        'period': {'from': start.isoformat(), 'to': end.isoformat()},
         'published': dt.datetime.now(MSK).date().isoformat(),
         'auto': True,
         'summary': summary,
         'signals': signals, 'vacancies': [],
     }
+    # Рынок труда в рекламной индустрии (отдельная категория, Макс 2026-12-04)
+    al = CFG.get('adlabor')
+    ads = []
+    if al:
+        used = {n['url'] for n in final}
+        cand = [a for a in pool['adlabor'].values() if in_period(a, start, end) and a['url'] not in used]
+        cand.sort(key=lambda a: (-a['score'], a['date']))
+        ads = dedupe(cand)[:al['max_items']]
+        if ads:
+            ads.sort(key=lambda a: a['date'])
+            issue['adlabor'] = {'title': al['title'], 'about': al['about'],
+                                'items': [card(a, period, f'a{i + 1}') for i, a in enumerate(ads)]}
     co_cfg = CFG['company']
-    cos = sorted((c for c in pool['company'].values() if month_of(c) == month), key=lambda c: (-c['score'], c['date']))[:co_cfg['max_items']]
+    cos = sorted((c for c in pool['company'].values() if in_period(c, start, end)), key=lambda c: (-c['score'], c['date']))[:co_cfg['max_items']]
     if cos:
         cos.sort(key=lambda c: c['date'])
         issue['company'] = {'title': co_cfg['title'], 'about': co_cfg['about'],
                             'channel': 'https://t.me/' + co_cfg['telegram'], 'site': co_cfg['site'],
-                            'items': [card(c, month, f'c{i + 1}', with_geo=False) for i, c in enumerate(cos)]}
-    save_json(os.path.join(DATA, month + '.json'), issue)
-    if month not in idx['issues']:
-        idx['issues'].append(month); idx['issues'].sort()
+                            'items': [card(c, period, f'c{i + 1}', with_geo=False) for i, c in enumerate(cos)]}
+    save_json(os.path.join(DATA, period + '.json'), issue)
+    if period not in idx['issues']:
+        idx['issues'].append(period); idx['issues'].sort()
         save_json(idx_p, idx)
-    log(f'Выпуск {month}: {len(signals)} новостей, {len(cos)} в блоке компании')
+    log(f'Выпуск {period}: {len(signals)} новостей, {len(ads)} о рынке труда в рекламе, {len(cos)} в блоке компании')
 
 
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('cmd', choices=['collect', 'build'])
     ap.add_argument('--dry-run', action='store_true')
-    ap.add_argument('--month')
+    ap.add_argument('--period', help='YYYY-MM-1 (1–15 число) или YYYY-MM-2 (16 – конец месяца)')
+    ap.add_argument('--month', help='устаревшее имя для --period')
     ap.add_argument('--force', action='store_true')
     a = ap.parse_args()
-    collect(a.dry_run) if a.cmd == 'collect' else build(a.month, a.force)
+    collect(a.dry_run) if a.cmd == 'collect' else build(a.period or a.month, a.force)
