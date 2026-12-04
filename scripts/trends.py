@@ -223,6 +223,9 @@ def read_rss(src):
             if outlet and title.endswith(' - ' + outlet):
                 it['title'] = title[:-len(outlet) - 3].strip()
             it.update(text='', image=None, source=outlet or 'Google Новости', google=True)
+            g = CFG['google_news']
+            if re.search(g['foreign_source'], outlet, re.I) or re.search(g['foreign_title'], it['title'].lower()):
+                continue  # только российские СМИ и российский рынок
         out.append(it)
     return out
 
