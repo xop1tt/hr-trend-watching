@@ -27,8 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
@@ -49,7 +49,7 @@ jobs:
         run: |
           git config user.name "trends-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data images
+          git add data $([ -d images ] && echo images)
           if git diff --cached --quiet; then echo "Нет изменений"; exit 0; fi
           git commit -m "Тренды HR: автоматическое обновление $(date -u +%F)"
           git push
