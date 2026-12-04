@@ -127,6 +127,8 @@ def ad_score(title, text):
     if not any(re.search(p, x) for p in al['industry']):
         return 0
     t = title.lower()
+    if not any(re.search(p, t) for p in al['labor']):
+        return 0  # тема труда должна быть в заголовке
     sc = 0
     for p, w in al['labor'].items():
         if re.search(p, t):
@@ -348,6 +350,8 @@ def collect(dry=False):
             pool[kind][key] = it
             return True
     for src in list(CFG['rss']) + list(google_sources()):
+        if src.get('google'):
+            time.sleep(3)  # Google отвечает 429 на частые запросы
         try:
             items = read_rss(src)
         except Exception as e:
