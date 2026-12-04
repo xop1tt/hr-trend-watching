@@ -2,7 +2,7 @@
 
 Static site with the HR trend watching digest («Тренды HR»), published every two weeks.
 
-- **Main address (since 2026-12-04): https://xop1tt.github.io/hr-trend-watching/** — GitHub Pages, deployed by `.github/workflows/pages.yml` after every change of `main` and after every run of «Тренды HR». Moved off Netlify because the Netlify site did not always open (Макс, 2026-12-04); github.io opens reliably from Russia.
+- **Main address (since 2026-12-04): https://xop1tt.github.io/hr-trend-watching/** — GitHub Pages, deployed by `.github/workflows/pages.yml` after every push to `main`; «Тренды HR» calls it as its last job (bot commits made with GITHUB_TOKEN don't trigger other workflows, and `workflow_run` deploys failed with «No artifacts named github-pages»). Moved off Netlify because the Netlify site did not always open (Макс, 2026-12-04); github.io opens reliably from Russia.
 - Old address https://hr-trend.netlify.app (Netlify project `hr-trend`, site id c8665c1f-6543-4804-b607-73b864d47e82) keeps working while it is still connected to the repo; link the GitHub Pages address in notifications.
 
 - `index.html` renders the issues; opens the newest issue; older issues via the «Календарь публикаций» and «Ранние публикации ›» buttons at the bottom.
