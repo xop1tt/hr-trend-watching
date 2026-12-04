@@ -10,7 +10,7 @@
 Только стандартная библиотека Python. Источники и ключевые слова — в scripts/sources.json.
 """
 import argparse, datetime as dt, email.utils, hashlib, html, json, os, re, sys, time
-import urllib.request, urllib.error
+import urllib.parse, urllib.request, urllib.error
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -30,8 +30,10 @@ def log(*a):
     print(*a, file=sys.stderr, flush=True)
 
 
-def fetch(url, binary=False, timeout=25):
-    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept-Language': 'ru,en;q=0.8'})
+def fetch(url, binary=False, timeout=25, data=None, headers=None):
+    h = {'User-Agent': UA, 'Accept-Language': 'ru,en;q=0.8'}
+    h.update(headers or {})
+    req = urllib.request.Request(url, data=data, headers=h)
     with urllib.request.urlopen(req, timeout=timeout) as r:
         data = r.read(6_000_000)
         if binary:
@@ -198,6 +200,8 @@ def read_rss(src):
                 f['link'] = ch.attrib.get('href') or (ch.text or '').strip()
             elif n in ('title', 'description', 'summary', 'pubDate', 'published', 'updated', 'date', 'encoded', 'content') and ch.text:
                 f.setdefault(n, ch.text)
+            elif n == 'source' and ch.text:
+                f['source'] = ch.text.strip()
             elif n == 'enclosure' and 'image' in ch.attrib.get('type', 'image'):
                 img = img or ch.attrib.get('url')
             elif n in ('content', 'thumbnail') and ch.attrib.get('url') and ch.attrib.get('medium', 'image') == 'image':
@@ -211,9 +215,74 @@ def read_rss(src):
             m = re.search(r'<img[^>]+src=["\']([^"\']+)', body)
             img = m.group(1) if m else None
         d = parse_date(f.get('pubDate') or f.get('published') or f.get('updated') or f.get('date'))
-        out.append({'title': title, 'url': link, 'text': clean(body), 'date': d.isoformat() if d else None,
-                    'image': img, 'source': src['name']})
+        it = {'title': title, 'url': link, 'text': clean(body), 'date': d.isoformat() if d else None,
+              'image': img, 'source': src['name']}
+        if src.get('google'):
+            # Google Новости: «Заголовок - Издание», текста нет, ссылка через news.google.com
+            outlet = f.get('source') or ''
+            if outlet and title.endswith(' - ' + outlet):
+                it['title'] = title[:-len(outlet) - 3].strip()
+            it.update(text='', image=None, source=outlet or 'Google Новости', google=True)
+        out.append(it)
     return out
+
+
+def google_sources():
+    g = CFG.get('google_news') or {}
+    for q in g.get('queries', []):
+        url = 'https://news.google.com/rss/search?' + urllib.parse.urlencode(
+            {'q': f"{q} when:{g.get('when', '2d')}", 'hl': 'ru', 'gl': 'RU', 'ceid': 'RU:ru'})
+        yield {'name': 'Google Новости: ' + q, 'url': url, 'google': True}
+
+
+def google_resolve(url):
+    """Ссылка news.google.com/rss/articles/<id> -> адрес статьи в издании (или None)."""
+    m = re.search(r'/articles/([^/?#]+)', url)
+    if not m:
+        return None
+    gid = m.group(1)
+    try:
+        page = fetch('https://news.google.com/articles/' + gid, timeout=15)
+        sg = re.search(r'data-n-a-sg="([^"]+)"', page).group(1)
+        ts = re.search(r'data-n-a-ts="([^"]+)"', page).group(1)
+        inner = json.dumps(['garturlreq', [['X', 'X', ['X', 'X'], None, None, 1, 1, 'US:en', None, 1, None, None, None, None, None, 0, 1],
+                                           'X', 'X', 1, [1, 1, 1], 1, 1, None, 0, 0, None, 0], gid, int(ts), sg])
+        body = urllib.parse.urlencode({'f.req': json.dumps([[['Fbv4je', inner, None, 'generic']]])}).encode()
+        resp = fetch('https://news.google.com/_/DotsSplashUi/data/batchexecute', timeout=15, data=body,
+                     headers={'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'})
+        arr = json.loads(resp.split('\n\n', 1)[1])
+        return json.loads(arr[0][2])[1]
+    except Exception as e:
+        log(f'  google resolve failed: {type(e).__name__}: {e}')
+        return None
+
+
+def meta(page, *names):
+    alt = '|'.join(re.escape(n) for n in names)
+    m = re.search(r'<meta[^>]+(?:property|name)=["\'](?:%s)["\'][^>]+content=["\']([^"\']+)' % alt, page) or \
+        re.search(r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+(?:property|name)=["\'](?:%s)["\']' % alt, page)
+    return clean(html.unescape(m.group(1))) if m else None
+
+
+def enrich(it):
+    """Для новостей из Google Новостей: настоящая ссылка, описание и фото со страницы издания."""
+    if not it.get('google'):
+        return it
+    real = google_resolve(it['url'])
+    if not real:
+        return it
+    it['url'] = real
+    if it.get('all_sources'):
+        it['all_sources'][0] = (it['all_sources'][0][0], real)
+    try:
+        page = fetch(real, timeout=15)
+    except Exception:
+        return it
+    desc = meta(page, 'og:description', 'description', 'twitter:description')
+    if desc and len(desc) > 40:
+        it['text'] = desc
+    it['image'] = meta(page, 'og:image', 'twitter:image')
+    return it
 
 
 def read_telegram(channel, pages=1):
@@ -275,7 +344,7 @@ def collect(dry=False):
             it['found'] = dt.datetime.now(MSK).isoformat(timespec='seconds')
             pool[kind][key] = it
             return True
-    for src in CFG['rss']:
+    for src in list(CFG['rss']) + list(google_sources()):
         try:
             items = read_rss(src)
         except Exception as e:
@@ -283,7 +352,7 @@ def collect(dry=False):
         kept = 0
         ad = 0
         for it in items:
-            it['score'] = score(it['title'], it['text'])
+            it['score'] = score(it['title'], it['text']) - (1 if it.get('google') else 0)
             if it['score'] >= CFG['min_score'] and add('news', it):
                 kept += 1
             s_ad = ad_score(it['title'], it['text'])
@@ -305,6 +374,10 @@ def collect(dry=False):
     for s in stats:
         log(s)
     if dry:
+        g = next((it for pool in pools.values() for it in pool['news'].values() if it.get('google')), None)
+        if g:
+            e = enrich(dict(g))
+            log(f"google check: {g['title'][:80]} -> {e['url'][:100]} | text {len(e['text'])} chars | image {bool(e.get('image'))}")
         for m, pool in pools.items():
             log(f'--- {m}: {len(pool["news"])} news, {len(pool["adlabor"])} ad-labor, {len(pool["company"])} company')
             for it in sorted(pool['news'].values(), key=lambda i: -i['score'])[:15]:
@@ -360,7 +433,7 @@ def human_date(iso):
 def card(it, month, key, with_geo=True):
     cats = categorize(it['title'], it['text'])
     x = (it['title'] + ' ' + it['text']).lower()
-    img = it.get('image') or (None if it['url'].startswith('https://t.me/') else og_image(it['url']))
+    img = it.get('image') or (None if re.match(r'https://(t\.me|news\.google\.com)/', it['url']) else og_image(it['url']))
     c = {
         'title': trim(it['title'], LIMITS['title']),
         'area': ', '.join(cats),
@@ -445,6 +518,7 @@ def build(period=None, force=False):
     if len(final) < CFG['min_signals']:
         log(f'Недостаточно новостей за {period}: {len(final)} < {CFG["min_signals"]}, выпуск не публикуется')
         sys.exit(2)
+    final = [enrich(n) for n in final]
     summary = [trim(n['title'], LIMITS['summary']) for n in final[:3]]
     final.sort(key=lambda n: (categorize(n['title'], n['text'])[0], n['date']))
     signals = [card(n, period, f's{i + 1}') for i, n in enumerate(final)]
@@ -463,7 +537,7 @@ def build(period=None, force=False):
         used = {n['url'] for n in final}
         cand = [a for a in pool['adlabor'].values() if in_period(a, start, end) and a['url'] not in used]
         cand.sort(key=lambda a: (-a['score'], a['date']))
-        ads = dedupe(cand)[:al['max_items']]
+        ads = [enrich(a) for a in dedupe(cand)[:al['max_items']]]
         if ads:
             ads.sort(key=lambda a: a['date'])
             issue['adlabor'] = {'title': al['title'], 'about': al['about'],

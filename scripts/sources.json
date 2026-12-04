@@ -62,6 +62,162 @@
     {
       "name": "AdIndex",
       "url": "https://adindex.ru/news/news.rss"
+    },
+    {
+      "name": "Лента.ру",
+      "url": "https://lenta.ru/rss/news"
+    },
+    {
+      "name": "Известия",
+      "url": "https://iz.ru/xml/rss/all.xml"
+    },
+    {
+      "name": "Московский комсомолец",
+      "url": "https://www.mk.ru/rss/index.xml"
+    },
+    {
+      "name": "АиФ",
+      "url": "https://aif.ru/rss/news.php"
+    },
+    {
+      "name": "Комсомольская правда",
+      "url": "https://www.kp.ru/rss/allsections.xml"
+    },
+    {
+      "name": "Фонтанка",
+      "url": "https://www.fontanka.ru/fontanka.rss"
+    },
+    {
+      "name": "Вести",
+      "url": "https://www.vesti.ru/vesti.rss"
+    },
+    {
+      "name": "RT на русском",
+      "url": "https://russian.rt.com/rss"
+    },
+    {
+      "name": "Forbes Россия",
+      "url": "https://www.forbes.ru/newrss.xml"
+    },
+    {
+      "name": "Банки.ру",
+      "url": "https://www.banki.ru/xml/news.rss"
+    },
+    {
+      "name": "Москва 24",
+      "url": "https://www.m24.ru/rss.xml"
+    },
+    {
+      "name": "Агентство «Москва»",
+      "url": "https://www.mskagency.ru/rss/index.rss"
+    },
+    {
+      "name": "Вечерняя Москва",
+      "url": "https://vm.ru/rss"
+    },
+    {
+      "name": "Парламентская газета",
+      "url": "https://www.pnp.ru/rss/index.xml"
+    },
+    {
+      "name": "CNews",
+      "url": "https://www.cnews.ru/inc/rss/news.xml"
+    },
+    {
+      "name": "Секрет фирмы",
+      "url": "https://secretmag.ru/rss"
+    },
+    {
+      "name": "vc.ru",
+      "url": "https://vc.ru/rss/all"
+    },
+    {
+      "name": "Клерк",
+      "url": "https://www.klerk.ru/export/news.rss"
+    },
+    {
+      "name": "Бухгалтерия.ру",
+      "url": "https://www.buhgalteria.ru/rss/news.php"
+    },
+    {
+      "name": "Audit-it",
+      "url": "https://www.audit-it.ru/rss/news_all.xml"
+    },
+    {
+      "name": "Профиль",
+      "url": "https://profile.ru/feed/"
+    },
+    {
+      "name": "Деловой Петербург",
+      "url": "https://www.dp.ru/rss"
+    },
+    {
+      "name": "БизнесТАСС / ПРАЙМ",
+      "url": "https://1prime.ru/export/rss2/index.xml"
+    },
+    {
+      "name": "Российская газета: экономика",
+      "url": "https://rg.ru/xml/index.xml?rubric=economy"
+    },
+    {
+      "name": "Ura.ru",
+      "url": "https://ura.news/rss"
+    },
+    {
+      "name": "Регнум",
+      "url": "https://regnum.ru/rss"
+    },
+    {
+      "name": "Царьград",
+      "url": "https://tsargrad.tv/rss"
+    },
+    {
+      "name": "ФедералПресс",
+      "url": "https://fedpress.ru/feed/rss"
+    },
+    {
+      "name": "НСН",
+      "url": "https://nsn.fm/rss"
+    },
+    {
+      "name": "Life",
+      "url": "https://life.ru/rss"
+    },
+    {
+      "name": "Аргументы и факты: деньги",
+      "url": "https://aif.ru/rss/money.php"
+    },
+    {
+      "name": "Росбалт",
+      "url": "https://www.rosbalt.ru/feed/"
+    },
+    {
+      "name": "Пятый канал",
+      "url": "https://www.5-tv.ru/news/rss/"
+    },
+    {
+      "name": "Новые Известия",
+      "url": "https://newizv.ru/rss"
+    },
+    {
+      "name": "Экономика и жизнь",
+      "url": "https://www.eg-online.ru/rss/"
+    },
+    {
+      "name": "RB.ru",
+      "url": "https://rb.ru/feeds/all/"
+    },
+    {
+      "name": "Хабр: карьера",
+      "url": "https://habr.com/ru/rss/hubs/career/articles/?fl=ru"
+    },
+    {
+      "name": "Snob",
+      "url": "https://snob.ru/rss/"
+    },
+    {
+      "name": "The Bell",
+      "url": "https://thebell.io/feed"
     }
   ],
   "hr_keywords": {
@@ -177,5 +333,32 @@
       "\\bhr\\b|hr-|эйчар|бренд работодател": 2,
       "назначен|возглав|покида|перешл?(а|и)? в": 1
     }
+  },
+  "google_news": {
+    "comment": "Поиск по всем российским СМИ через Google Новости (регион RU). Каждые 3 часа, за последние 2 дня.",
+    "when": "2d",
+    "queries": [
+      "\"рынок труда\"",
+      "зарплаты работников",
+      "работодатели",
+      "HR-директор OR эйчар",
+      "вакансии hh.ru OR SuperJob OR \"Работа.ру\"",
+      "Минтруд OR Роструд",
+      "МРОТ",
+      "увольнения сотрудников OR \"сокращение штата\"",
+      "\"дефицит кадров\"",
+      "найм персонала",
+      "\"удаленная работа\" OR \"гибридный формат\" OR четырехдневка",
+      "\"корпоративное обучение\" OR наставничество",
+      "\"Трудовой кодекс\"",
+      "\"искусственный интеллект\" найм OR HR",
+      "мигранты работодатели",
+      "самозанятые",
+      "рекламные агентства сотрудники OR кадры",
+      "маркетологи зарплаты OR вакансии",
+      "\"рекламная отрасль\" OR \"рекламный рынок\" специалисты",
+      "digital-специалисты спрос OR дефицит",
+      "АКАР кадры OR зарплаты"
+    ]
   }
 }
