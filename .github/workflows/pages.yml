@@ -1,15 +1,12 @@
 name: Сайт на GitHub Pages
 
 # Публикует сайт на https://xop1tt.github.io/hr-trend-watching/
-# после каждого изменения main и после каждого запуска «Тренды HR»
-# (коммиты бота через GITHUB_TOKEN сами по себе другие сценарии не запускают).
+# после каждого изменения main. Коммиты бота через GITHUB_TOKEN другие сценарии
+# не запускают, поэтому «Тренды HR» вызывает этот сценарий сам (workflow_call).
 on:
   push:
     branches: [main]
-  workflow_run:
-    workflows: ['Тренды HR']
-    types: [completed]
-    branches: [main]
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -17,14 +14,12 @@ permissions:
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: true
-
 jobs:
   deploy:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.event != 'pull_request'
     runs-on: ubuntu-latest
+    concurrency:
+      group: pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
